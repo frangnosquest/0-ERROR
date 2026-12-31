@@ -70,6 +70,7 @@ G.zero_soshi_list_items = {
     { text = "zero_sc_hint_", center = "j_zero_darkasso", password = "cellardoor" },
     { text = "zero_sc_hint_channeler", center = "j_zero_channeler", password = "saligia" },
     { text = "zero_sc_hint_no_default_voice", center = "j_zero_no_default_voice", password = "daisydaisy" },
+    { text = "zero_sc_hint_darksphere", center = "j_zero_darksphere", password = "unbelievable" },
 }
 
 function G.UIDEF.zero_soshi_wrapper()
@@ -384,6 +385,7 @@ SMODS.Joker {
     cost = 12,
 	unlocked = false,
 	no_collection = true,
+	pools = { zero_Cat = true },
 	config = { extra = { xmult = 1, xmult_mod = 0.5, lives = 9, found = false } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.xmult, card.ability.extra.xmult_mod, card.ability.extra.lives, card.ability.extra.lives == 1 and "" or "s" } }
@@ -458,10 +460,11 @@ SMODS.Joker {
 	config = { extra = { odds = 3 } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.e_negative
-        return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal } }
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_jericho')
+        return { vars = { denominator, numerator } }
     end,
 	calculate = function(self, card, context)
-        if context.buying_card and not context.buying_self and pseudorandom('jericho') < G.GAME.probabilities.normal / card.ability.extra.odds then
+        if context.buying_card and not context.buying_self and not (context.card.edition and context.card.edition.negative) and SMODS.pseudorandom_probability(card, 'jericho', 1, card.ability.extra.odds, 'zero_jericho') then
 			card:juice_up()
 			context.card:set_edition("e_negative",true)
 		end
@@ -532,7 +535,10 @@ SMODS.Joker {
 		end
 	end,
 	check_for_unlock = function(self, args)
-        if args.type == 'chip_score' and args.chips >= 1.80e308 then
+        if args.type ~= 'chip_score' then return false end
+		local big = to_big or function(x) return x end
+		local chips = args.chips
+		if chips ~= chips or big(chips) > big(1.7976931348623157e308) then
 			discover_card(G.P_CENTERS["j_zero_oulala"])
 			G.P_CENTERS["j_zero_oulala"].no_collection = false
 			return true
@@ -758,6 +764,85 @@ SMODS.Joker {
 		return false
 	end,
 	pronouns = "it_its"
+}
+
+local function zero_swap_random(seed)
+	return (math.sin(seed * 12.9898) * 43758.5453) % 1
+end
+
+local function zero_failed_swap(time, seed)
+	local window, length = 25, 0.55
+	local turn = math.floor(time / window)
+	local start = zero_swap_random(turn + seed) * (window - length)
+	local progress = (time - turn * window - start) / length
+	if progress <= 0 or progress >= 1 then return 0, 0 end
+	local slide = 0.4 * math.sin(math.pi * progress) ^ 2
+	local side = math.floor(zero_swap_random(turn + seed + 0.5) * 4)
+	if side == 0 then return slide, 0 end
+	if side == 1 then return -slide, 0 end
+	if side == 2 then return 0, slide end
+	return 0, -slide
+end
+
+local function zero_draw_swapping_soul(card, scale_mod, rotate_mod)
+	local sprite = card.children.floating_sprite
+	if not sprite then return end
+	local x, y = 0, 0
+	if card.config.center.unlocked then
+		scale_mod, rotate_mod = 0.07, 0
+		if not G.SETTINGS.reduced_motion then
+			x, y = zero_failed_swap(G.TIMERS.REAL, card.ID or 0)
+			x, y = x * card.VT.w, y * card.VT.w
+		end
+	end
+	sprite:draw_shader('dissolve', 0, nil, nil, card.children.center, scale_mod, rotate_mod, x, y + 0.1, nil, 0.6)
+	sprite:draw_shader('dissolve', nil, nil, nil, card.children.center, scale_mod, rotate_mod, x, y)
+end
+
+SMODS.Joker {
+	key = "darksphere",
+	atlas = "zero_secret_jokers",
+	pos = { x = 1, y = 2 },
+	soul_pos = { x = 1, y = 3, draw = zero_draw_swapping_soul },
+	hidden_pos = { x = 4, y = 2 },
+	hidden_soul_pos = { x = 4, y = 3 },
+	rarity = "zero_secret",
+	blueprint_compat = false,
+	cost = 15,
+	unlocked = false,
+	no_collection = true,
+	config = { extra = { hand_size = 2, limit = 1 } },
+	in_pool = function(self, args)
+		return do_bejewelatro()
+	end,
+	loc_vars = function(self, info_queue, card)
+		Bejewelatro.f.update_gem_six()
+		local six = G.GAME.hands.zero_jewel_six
+		info_queue[#info_queue + 1] = { key = 'zero_gem_six_explainer', set = 'Other', specific_vars = { six.chips, six.mult } }
+		return { vars = { card.ability.extra.hand_size, card.ability.extra.limit } }
+	end,
+	add_to_deck = function(self, card, from_debuff)
+		G.hand:change_size(card.ability.extra.hand_size)
+		SMODS.change_play_limit(card.ability.extra.limit)
+		SMODS.change_discard_limit(card.ability.extra.limit)
+		G.GAME.hands.zero_jewel_six.visible = true
+	end,
+	remove_from_deck = function(self, card, from_debuff)
+		G.hand:change_size(-card.ability.extra.hand_size)
+		SMODS.change_play_limit(-card.ability.extra.limit)
+		SMODS.change_discard_limit(-card.ability.extra.limit)
+		local others = false
+		for _, joker in ipairs(SMODS.find_card('j_zero_darksphere')) do
+			if joker ~= card then others = true end
+		end
+		G.GAME.hands.zero_jewel_six.visible = others
+	end,
+	check_for_unlock = function(self, args)
+		if args.type ~= 'zero_six_gem_match' then return false end
+		discover_card(G.P_CENTERS["j_zero_darksphere"])
+		G.P_CENTERS["j_zero_darksphere"].no_collection = false
+		return true
+	end
 }
 
 SMODS.Joker:take_ownership('smiley', {

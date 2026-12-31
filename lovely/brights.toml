@@ -34,6 +34,35 @@ payload = '''
 match_indent = true
 overwrite = false
 
+[[patches]]
+[patches.pattern]
+target = '=[SMODS SpectrumFramework "hands.lua"]'
+pattern = "if needed <= #flex_cards and assign(1, {}, {}) then"
+position = "at"
+payload = '''
+local suit_owner = {}
+local function try_match(j, seen)
+    for _, s in ipairs(flex_cards[j].suits) do
+        if not locked_suits[s] and not seen[s] then
+            seen[s] = true
+            if not suit_owner[s] or try_match(suit_owner[s], seen) then
+                suit_owner[s] = j
+                return true
+            end
+        end
+    end
+    return false
+end
+local matched = 0
+for j = 1, #flex_cards do
+    if try_match(j, {}) then
+        matched = matched + 1
+    end
+end
+if matched + #wild_cards >= needed then'''
+match_indent = true
+overwrite = false
+
 #main menu card
 [[patches]]
 [patches.pattern]

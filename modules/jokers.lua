@@ -52,6 +52,28 @@ function zero_is_glitch(center)
 	return center and ((center.pools and center.pools.zero_Glitch) or SMODS.ObjectTypes.zero_Glitch.cards[center.key]) and true or false
 end
 
+SMODS.ObjectType {
+	key = "zero_FCG",
+	default = "j_zero_e_supercharge",
+	cards = {},
+}
+
+function zero_is_fcg(center)
+	return center and ((center.pools and center.pools.zero_FCG) or SMODS.ObjectTypes.zero_FCG.cards[center.key]) and true or false
+end
+
+SMODS.ObjectType {
+	key = "zero_Cat",
+	default = "j_lucky_cat",
+	cards = {
+		j_lucky_cat = true,
+	},
+}
+
+function zero_is_cat(center)
+	return center and ((center.pools and center.pools.zero_Cat) or SMODS.ObjectTypes.zero_Cat.cards[center.key]) and true or false
+end
+
 SMODS.Atlas {
   key = "zero_patrons",
   px = 71,
@@ -68,8 +90,10 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 2,
   cost = 6,
-  unlocked = true,
-  discovered = true,
+  unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'round_win' and G.GAME.blind.boss and G.GAME.current_round.hands_left <= 0
+	end,
   blueprint_compat = true,
   eternal_compat = true,
   perishable_compat = true,
@@ -135,7 +159,6 @@ SMODS.Joker {
   rarity = 2,
   cost = 6,
   unlocked = true,
-  discovered = true,
   blueprint_compat = true,
   eternal_compat = true,
   perishable_compat = true,
@@ -189,9 +212,9 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 2,
   cost = 6,
+  pools = { zero_FCG = true },
   unlocked = true,
-  discovered = true,
-  blueprint_compat = true,
+  blueprint_compat = false,
   eternal_compat = true,
   perishable_compat = true,
   demicoloncompat = false,
@@ -255,13 +278,14 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 1,
   cost = 1,
+  pools = { zero_FCG = true },
   unlocked = true,
-  discovered = true,
-  blueprint_compat = true,
+  blueprint_compat = false,
   eternal_compat = false,
   perishable_compat = true,
   demicoloncompat = false,
   zero_usable = true,
+  zero_no_recharge = true,
   -- keep_on_use = true,
   can_use = function(self, card)
     return card.ability.extra.active
@@ -321,6 +345,13 @@ SMODS.Joker {
 -- overlay listing the jokers a copy of Perma-Monster has absorbed
 local PM_PER_ROW = 5
 
+function zero_display_copy(src, area)
+  local c = Card(area.T.x, area.T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.P_CENTERS.c_base, { bypass_discovery_center = true, bypass_discovery_ui = true, bypass_lock = true })
+  copy_card(src, c)
+  c.states.drag.can = false
+  return c
+end
+
 G.FUNCS.zero_perma_monster_view = function(e)
   local monster = e.config.ref_table
   local copies = monster.ability.immutable.copied_jokers
@@ -337,15 +368,7 @@ G.FUNCS.zero_perma_monster_view = function(e)
         { card_limit = count, type = "title", highlight_limit = 0 })
       G.zero_pm_areas[#G.zero_pm_areas + 1] = area
       for i = start, start + count - 1 do
-        local src = copies[i]
-        local sx, sy = src.T.x, src.T.y
-        src.T.x, src.T.y = 0, 0
-        local c = copy_card(src)
-        src.T.x, src.T.y = sx, sy
-        c.T.x, c.T.y = area.T.x, area.T.y
-        c.VT.x, c.VT.y = area.T.x, area.T.y
-        c.states.drag.can = false
-        area:emplace(c)
+        area:emplace(zero_display_copy(copies[i], area))
       end
       rows[#rows + 1] = { n = G.UIT.R, config = { align = "cm", padding = 0.05 }, nodes = {
         { n = G.UIT.O, config = { object = area } }
@@ -397,8 +420,8 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 3,
   cost = 10,
+  pools = { zero_FCG = true },
   unlocked = true,
-  discovered = true,
   blueprint_compat = false,
   eternal_compat = true,
   perishable_compat = false,
@@ -508,8 +531,9 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 3,
   cost = 9,
-  unlocked = true,
-  discovered = true,
+  pools = { zero_FCG = true },
+  unlocked = false,
+	unlock_condition = { type = 'chip_score', chips = 1000000 },
   blueprint_compat = true,
   eternal_compat = true,
   perishable_compat = true,
@@ -560,9 +584,9 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 2,
   cost = 8,
+  pools = { zero_FCG = true },
   unlocked = true,
-  discovered = true,
-  blueprint_compat = true,
+  blueprint_compat = false,
   eternal_compat = true,
   perishable_compat = true,
   demicoloncompat = false,
@@ -623,6 +647,13 @@ SMODS.Joker {
   end,
 }
 
+local function zero_dream_book_reset(card)
+  if not card.ability.extra.selected then return end
+  card.ability.extra.selected = false
+  SMODS.change_play_limit(-1)
+  SMODS.change_discard_limit(-1)
+end
+
 SMODS.Joker {
   key = "dream_book",
   name = "Dream Book",
@@ -636,9 +667,9 @@ SMODS.Joker {
   atlas = "zero_jokers",
   rarity = 2,
   cost = 8,
+  pools = { zero_FCG = true },
   unlocked = true,
-  discovered = true,
-  blueprint_compat = true,
+  blueprint_compat = false,
   eternal_compat = true,
   perishable_compat = true,
   demicoloncompat = false,
@@ -650,17 +681,21 @@ SMODS.Joker {
   loc_vars = function(self, info_queue, center)
   end,
   calculate = function(self, card, context)
-    if context.end_of_round and not card.ability.extra.active and G.GAME.blind.boss then
-      card.ability.extra.active = true
-      return {
-        message = localize("k_charged_ex")
-      }
+    if context.end_of_round and context.main_eval then
+      zero_dream_book_reset(card)
+      if not card.ability.extra.active and G.GAME.blind.boss then
+        card.ability.extra.active = true
+        return {
+          message = localize("k_charged_ex")
+        }
+      end
     end
-    if context.end_of_round and card.ability.extra.selected then
-      card.ability.extra.selected = false
-      SMODS.change_play_limit(-1)
-      SMODS.change_discard_limit(-1)
-    end
+  end,
+  add_to_deck = function(self, card, from_debuff)
+    card.ability.extra.selected = false
+  end,
+  remove_from_deck = function(self, card, from_debuff)
+    zero_dream_book_reset(card)
   end,
   use = function(self, card, area, copier)
     card.ability.extra.active = false
@@ -693,8 +728,8 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 2,
 	cost = 6,
+	pools = { zero_FCG = true },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -740,6 +775,9 @@ SMODS.Joker {
 		delay(0.5)
 		draw_card(G.play, G.jokers, nil, 'up', nil, card)
 	end,
+	add_to_deck = function(self, card, from_debuff)
+		card.ability.extra.changed = false
+	end,
 	remove_from_deck = function(self, card, from_debuff)
 		if card.ability.extra.changed then
 			card.ability.extra.changed = false
@@ -762,8 +800,8 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 2,
 	cost = 4,
+	pools = { zero_FCG = true },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -812,8 +850,8 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 2,
 	cost = 7,
+	pools = { zero_FCG = true },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -886,15 +924,20 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 1,
 	cost = 5,
+	pools = { zero_FCG = true },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
 	demicoloncompat = false,
 	zero_usable = true,
-	can_use = function(self, card)
+	zero_recharge = function(self, card)
+		if not card.ability.extra.active then return false end
+		card.ability.extra.rounds = card.ability.extra.rounds + 1
 		return true
+	end,
+	can_use = function(self, card)
+		return not card.ability.extra.active
 	end,
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.xchips, card.ability.extra.rounds, card.ability.extra.active and "A" or "Not a" } }
@@ -908,7 +951,7 @@ SMODS.Joker {
 		if context.end_of_round and not context.individual and not context.repetition and card.ability.extra.active and not context.blueprint then
 			card.ability.extra.rounds = card.ability.extra.rounds - 1
 			if card.ability.extra.rounds == 1 then
-                local eval = function(card) return not card.REMOVED end
+                local eval = function(card) return not card.REMOVED and card.ability.extra.rounds <= 1 end
                 juice_card_until(card, eval, true)
             end
 			if card.ability.extra.rounds == 0 then
@@ -940,6 +983,768 @@ SMODS.Joker {
 }
 
 SMODS.Joker {
+	key = "rainbow_generator",
+	name = "Rainbow Generator",
+	pos = { x = 9, y = 2 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = false,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_no_recharge = true,
+	can_use = function(self, card)
+		return G.hand and G.hand.cards and #G.hand.cards > 0
+	end,
+	use = function(self, card, area, copier)
+		G.E_MANAGER:add_event(Event({
+			trigger = 'after',
+			delay = 0.4,
+			func = function()
+				play_sound('tarot1')
+				card:juice_up(0.3, 0.5)
+				SMODS.add_card({ set = 'Joker', key_append = 'rainbow_generator' })
+				SMODS.add_card({ set = 'Consumeables', key_append = 'rainbow_generator' })
+				local cards = {}
+				for _, suit in ipairs(SMODS.Suit.obj_buffer) do
+					cards[#cards + 1] = SMODS.add_card({ set = 'Base', suit = suit, area = G.hand, key_append = 'rainbow_generator' })
+				end
+				playing_card_joker_effects(cards)
+				return true
+			end
+		}))
+		delay(0.5)
+		SMODS.destroy_cards(card, nil, nil, true)
+	end
+}
+
+SMODS.Joker {
+	key = "target_change",
+	name = "Target Change",
+	config = { extra = { used = false } },
+	pos = { x = 1, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 3,
+	cost = 8,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		return { vars = { card.ability.extra.used and "Ina" or "A" } }
+	end,
+	zero_recharge = function(self, card)
+		if not card.ability.extra.used then return false end
+		card.ability.extra.used = false
+		return true
+	end,
+	can_use = function(self, card)
+		return not card.ability.extra.used and G.STATE == G.STATES.BLIND_SELECT and G.blind_select_opts and G.blind_select_opts.boss and not G.CONTROLLER.locks.boss_reroll
+	end,
+	calculate = function(self, card, context)
+		if context.end_of_round and context.main_eval and not context.blueprint and card.ability.extra.used then
+			card.ability.extra.used = false
+			return {
+				message = localize('k_reset')
+			}
+		end
+	end,
+	use = function(self, card, area, copier)
+		card.ability.extra.used = true
+		card:juice_up(0.3, 0.5)
+		local rerolled = G.GAME.round_resets.boss_rerolled
+		G.from_boss_tag = true
+		G.FUNCS.reroll_boss()
+		G.GAME.round_resets.boss_rerolled = rerolled
+	end
+}
+
+local function zero_final_strikes_target(card)
+	if not G.jokers then return end
+	for i = #G.jokers.cards, 1, -1 do
+		if G.jokers.cards[i] ~= card then return G.jokers.cards[i] end
+	end
+end
+
+SMODS.Joker {
+	key = "final_strikes",
+	name = "Final Strikes",
+	config = { extra = { used = false } },
+	pos = { x = 2, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue + 1] = { key = 'zero_gambit', set = 'Other', vars = { 2, 1, 6 } }
+		return { vars = { card.ability.extra.used and "Ina" or "A" } }
+	end,
+	zero_recharge = function(self, card)
+		if not card.ability.extra.used then return false end
+		card.ability.extra.used = false
+		return true
+	end,
+	can_use = function(self, card)
+		return not card.ability.extra.used and zero_final_strikes_target(card) ~= nil
+	end,
+	calculate = function(self, card, context)
+		if context.end_of_round and context.main_eval and not context.blueprint and card.ability.extra.used then
+			card.ability.extra.used = false
+			return {
+				message = localize('k_reset')
+			}
+		end
+	end,
+	use = function(self, card, area, copier)
+		local target = zero_final_strikes_target(card)
+		card.ability.extra.used = true
+		target.ability.zero_gambit_stacks = (target.ability.zero_gambit_stacks or 0) + 1
+		target:add_sticker('zero_gambit', true)
+		card:juice_up(0.3, 0.5)
+		SMODS.calculate_effect({ message = localize('k_zero_struck'), colour = G.C.RED }, target)
+	end
+}
+
+SMODS.Atlas {
+	key = "zero_gambit",
+	px = 71,
+	py = 95,
+	path = "zero_gambit.png"
+}
+
+SMODS.Sticker {
+	key = "gambit",
+	badge_colour = HEX("4FAE78"),
+	atlas = "zero_gambit",
+	pos = { x = 0, y = 0 },
+	sets = { Joker = true },
+	rate = 0,
+	should_apply = false,
+	no_collection = true,
+	draw = function(self, card, layer)
+		local sprite = G.shared_stickers[self.key]
+		sprite:set_sprite_pos({ x = math.min(card.ability.zero_gambit_stacks or 1, 6) - 1, y = 0 })
+		sprite.role.draw_major = card
+		sprite:draw_shader('dissolve', nil, nil, nil, card.children.center)
+		sprite:draw_shader('voucher', nil, card.ARGS.send_to_shader, nil, card.children.center)
+	end,
+	apply = function(self, card, val)
+		card.ability[self.key] = val
+		if not val then return end
+		card:remove_sticker('eternal')
+		if card.ability.perishable then
+			card:remove_sticker('perishable')
+			if card.debuff then SMODS.recalc_debuff(card) end
+		end
+	end,
+	loc_vars = function(self, info_queue, card)
+		local stacks = card.ability.zero_gambit_stacks or 1
+		local numerator, denominator = SMODS.get_probability_vars(card, stacks, 6, 'zero_gambit')
+		return { vars = { 1 + stacks, numerator, denominator } }
+	end,
+	calculate = function(self, card, context)
+		local stacks = card.ability.zero_gambit_stacks or 1
+		if context.joker_main then
+			return { xmult = 1 + stacks }
+		end
+		if context.end_of_round and context.main_eval and context.game_over == false and not context.blueprint then
+			if SMODS.pseudorandom_probability(card, 'zero_gambit', stacks, 6, 'zero_gambit') then
+				SMODS.destroy_cards(card, true)
+				return { message = localize('k_zero_finished'), colour = G.C.RED }
+			end
+			return { message = localize('k_safe_ex') }
+		end
+	end
+}
+
+local function zero_hide_target(card)
+	if not (G.jokers and card.area == G.jokers) then return end
+	for i, joker in ipairs(G.jokers.cards) do
+		if joker == card then
+			local target = G.jokers.cards[i - 1]
+			if target and not target.getting_sliced then return target end
+			return
+		end
+	end
+end
+
+SMODS.Joker {
+	key = "hide",
+	name = "Hide",
+	config = { extra = { used = false } },
+	pos = { x = 3, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 1,
+	cost = 4,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		return { vars = { card.ability.extra.used and "Ina" or "A" } }
+	end,
+	zero_recharge = function(self, card)
+		if not card.ability.extra.used then return false end
+		card.ability.extra.used = false
+		return true
+	end,
+	can_use = function(self, card)
+		return not card.ability.extra.used and zero_hide_target(card) ~= nil
+	end,
+	calculate = function(self, card, context)
+		if context.end_of_round and context.main_eval and not context.blueprint and card.ability.extra.used then
+			card.ability.extra.used = false
+			return {
+				message = localize('k_reset')
+			}
+		end
+	end,
+	use = function(self, card, area, copier)
+		local target = zero_hide_target(card)
+		card.ability.extra.used = true
+		local saved = target:save()
+		saved.added_to_deck = nil
+		G.GAME.zero_hidden_jokers = G.GAME.zero_hidden_jokers or {}
+		table.insert(G.GAME.zero_hidden_jokers, saved)
+		target.getting_sliced = true
+		card:juice_up(0.3, 0.5)
+		SMODS.calculate_effect({ message = localize('k_zero_hidden'), colour = G.C.SECONDARY_SET.Spectral }, target)
+		G.E_MANAGER:add_event(Event({
+			func = function()
+				target:start_dissolve({ G.C.SECONDARY_SET.Spectral })
+				return true
+			end
+		}))
+	end
+}
+
+local function zero_weaken_blind_chips(factor)
+	G.GAME.blind.chips = math.max(1, math.floor(G.GAME.blind.chips * factor))
+	G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)
+	G.FUNCS.blind_chip_UI_scale(G.hand_text_area.blind_chips)
+	G.HUD_blind:recalculate()
+	G.hand_text_area.blind_chips:juice_up()
+end
+
+SMODS.Joker {
+	key = "weaken",
+	name = "Weaken",
+	config = { extra = { cooldown = 2, rounds_left = 0, current = 0.8, showdown = 0.9 } },
+	pos = { x = 4, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		local extra = card.ability.extra
+		local stacks = G.GAME and G.GAME.zero_weaken_showdown or 0
+		return { vars = {
+			extra.cooldown,
+			extra.rounds_left > 0 and ("Ready in " .. extra.rounds_left .. " round" .. (extra.rounds_left == 1 and "" or "s")) or "Ready!",
+			math.floor((1 - extra.showdown ^ stacks) * 100 + 0.5)
+		} }
+	end,
+	zero_recharge = function(self, card)
+		if card.ability.extra.rounds_left <= 0 then return false end
+		card.ability.extra.rounds_left = 0
+		return true
+	end,
+	can_use = function(self, card)
+		return card.ability.extra.rounds_left <= 0 and G.STATE == G.STATES.SELECTING_HAND and G.GAME.blind and G.GAME.blind.in_blind
+	end,
+	calculate = function(self, card, context)
+		if context.end_of_round and context.main_eval and not context.blueprint and card.ability.extra.rounds_left > 0 then
+			card.ability.extra.rounds_left = card.ability.extra.rounds_left - 1
+			if card.ability.extra.rounds_left <= 0 then
+				return {
+					message = localize('k_reset')
+				}
+			end
+		end
+	end,
+	use = function(self, card, area, copier)
+		local extra = card.ability.extra
+		extra.rounds_left = extra.cooldown
+		G.GAME.zero_weaken_showdown = (G.GAME.zero_weaken_showdown or 0) + 1
+		card:juice_up(0.3, 0.5)
+		G.E_MANAGER:add_event(Event({
+			func = function()
+				zero_weaken_blind_chips(extra.current)
+				play_sound('chips2')
+				return true
+			end
+		}))
+	end
+}
+
+SMODS.Joker {
+	key = "poison_arrow",
+	name = "Poison Arrow",
+	config = { extra = { reduction = 3, used = false, active = false } },
+	pos = { x = 5, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		local extra = card.ability.extra
+		return { vars = { extra.reduction, extra.active and "Poisoning!" or (extra.used and "Inactive!" or "Active!") } }
+	end,
+	zero_recharge = function(self, card)
+		if not card.ability.extra.used then return false end
+		card.ability.extra.used = false
+		return true
+	end,
+	can_use = function(self, card)
+		return not card.ability.extra.used and G.STATE == G.STATES.SELECTING_HAND and G.GAME.blind and G.GAME.blind.in_blind
+	end,
+	calculate = function(self, card, context)
+		if context.blueprint then return end
+		local extra = card.ability.extra
+		if extra.active and G.GAME.blind and G.GAME.blind.in_blind then
+			local count = (context.before and #context.full_hand) or (context.pre_discard and #G.hand.highlighted) or 0
+			if count > 0 then
+				local factor = (1 - extra.reduction / 100) ^ count
+				G.E_MANAGER:add_event(Event({
+					func = function()
+						zero_weaken_blind_chips(factor)
+						return true
+					end
+				}))
+				return {
+					message = "-" .. math.floor((1 - factor) * 100 + 0.5) .. "%",
+					colour = G.C.GREEN
+				}
+			end
+		end
+		if context.end_of_round and context.main_eval and extra.active then
+			extra.active = false
+		end
+		if context.ante_change and context.ante_change > 0 and extra.used then
+			extra.used = false
+			return {
+				message = localize('k_reset')
+			}
+		end
+	end,
+	use = function(self, card, area, copier)
+		card.ability.extra.used = true
+		card.ability.extra.active = true
+		card:juice_up(0.3, 0.5)
+		local eval = function(c) return c.ability.extra.active and not c.REMOVED end
+		juice_card_until(card, eval, true)
+	end
+}
+
+SMODS.Joker {
+	key = "match_delay",
+	name = "Match Delay",
+	config = { extra = { goal = 100000, progress = 0 } },
+	pos = { x = 6, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 3,
+	cost = 5,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = false,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_no_recharge = true,
+	loc_vars = function(self, info_queue, card)
+		local extra = card.ability.extra
+		return { vars = { number_format(extra.goal), number_format(extra.progress) } }
+	end,
+	in_pool = function(self, args)
+		return not G.GAME.zero_match_delay_used
+	end,
+	can_use = function(self, card)
+		return card.ability.extra.progress >= card.ability.extra.goal and not (G.GAME.blind and G.GAME.blind.in_blind)
+	end,
+	calculate = function(self, card, context)
+		if context.after and not context.blueprint then
+			local extra = card.ability.extra
+			if extra.progress >= extra.goal then return end
+			local big = to_big or function(x) return x end
+			local num = to_number or function(x) return x end
+			local score = big(hand_chips) * big(mult)
+			if score >= big(extra.goal - extra.progress) then
+				extra.progress = extra.goal
+				local eval = function(c) return not c.REMOVED end
+				juice_card_until(card, eval, true)
+				return {
+					message = localize('k_active_ex')
+				}
+			end
+			extra.progress = extra.progress + num(score)
+		end
+	end,
+	use = function(self, card, area, copier)
+		G.GAME.zero_match_delay_used = true
+		G.E_MANAGER:add_event(Event({
+			trigger = 'after',
+			delay = 0.4,
+			func = function()
+				play_sound('tarot1')
+				card:juice_up(0.3, 0.5)
+				return true
+			end
+		}))
+		ease_ante(-1)
+		G.GAME.round_resets.blind_ante = G.GAME.round_resets.blind_ante or G.GAME.round_resets.ante
+		G.GAME.round_resets.blind_ante = G.GAME.round_resets.blind_ante - 1
+		delay(0.5)
+		SMODS.destroy_cards(card, nil, nil, true)
+	end
+}
+
+local function zero_count_mutations(card)
+	local count = 0
+	if card.ability.zero_ond and card.ability.zero_ond.mutations then
+		count = count + #card.ability.zero_ond.mutations
+	end
+	if type(card.ability.extra) == 'table' and type(card.ability.extra.mutations) == 'table' then
+		count = count + #card.ability.extra.mutations
+	end
+	if card.edition and type(card.edition.extra) == 'table' and type(card.edition.extra.mutations) == 'table' then
+		count = count + #card.edition.extra.mutations
+	end
+	return count
+end
+
+SMODS.Joker {
+	key = "mutate", --i'm tired boss
+	name = "Mutate",
+	config = {
+		extra = {
+			cooldown = 2,
+			rounds_left = 0,
+			odds = {
+				new_effect = 3,
+				lose_effect = 3,
+				change_effect = 5,
+				gain_value = 12,
+				lose_value = 8,
+				nothing = 1,
+			},
+			min_new_value = 1,
+			max_new_value = 10,
+			min_gain_value = 1,
+			max_gain_value = 15,
+			min_lose_value = 1,
+			max_lose_value = 10,
+		}
+	},
+	pos = { x = 7, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_use_in_place = true,
+	loc_vars = function(self, info_queue, card)
+		local extra = card.ability.extra
+		return { vars = {
+			extra.cooldown,
+			extra.rounds_left > 0 and ("Ready in " .. extra.rounds_left .. " round" .. (extra.rounds_left == 1 and "" or "s")) or "Ready!"
+		} }
+	end,
+	zero_recharge = function(self, card)
+		if card.ability.extra.rounds_left <= 0 then return false end
+		card.ability.extra.rounds_left = 0
+		return true
+	end,
+	can_use = function(self, card)
+		return card.ability.extra.rounds_left <= 0 and zero_final_strikes_target(card) ~= nil
+	end,
+	calculate = function(self, card, context)
+		if context.end_of_round and context.main_eval and not context.blueprint and card.ability.extra.rounds_left > 0 then
+			card.ability.extra.rounds_left = card.ability.extra.rounds_left - 1
+			if card.ability.extra.rounds_left <= 0 then
+				return {
+					message = localize('k_reset')
+				}
+			end
+		end
+	end,
+	use = function(self, card, area, copier)
+		local target = zero_final_strikes_target(card)
+		card.ability.extra.rounds_left = card.ability.extra.cooldown
+		card:juice_up(0.3, 0.5)
+		local times = zero_count_mutations(target) + 1
+		if not target.ability.zero_ond or #target.ability.zero_ond.mutations == 0 then
+			target.ability.zero_ond = { mutations = { { effect = "mult", value = 4 } } }
+		end
+		local source = { mutation_effects = zero_mutation_effects() }
+		SMODS.calculate_effect({ message = localize("k_mutated_ex") }, target)
+		for _ = 1, times do
+			SMODS.calculate_effect({ message = localize(zero_ond_mutate(source, card, target)) }, target)
+		end
+	end
+}
+
+SMODS.Joker {
+	key = "permafreeze",
+	name = "Permafreeze",
+	pos = { x = 8, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 3,
+	cost = 8,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = false,
+	perishable_compat = true,
+	demicoloncompat = false,
+	zero_usable = true,
+	zero_no_recharge = true,
+	can_use = function(self, card)
+		return not G.GAME.zero_permafreeze and G.STATE == G.STATES.SELECTING_HAND and G.GAME.blind and G.GAME.blind.in_blind
+	end,
+	use = function(self, card, area, copier)
+		G.GAME.zero_permafreeze = true
+		G.E_MANAGER:add_event(Event({
+			trigger = 'after',
+			delay = 0.4,
+			func = function()
+				play_sound('tarot1')
+				card:juice_up(0.3, 0.5)
+				return true
+			end
+		}))
+		delay(0.5)
+		SMODS.destroy_cards(card, nil, nil, true)
+	end
+}
+
+local zero_permafreeze_ease_hands = ease_hands_played
+function ease_hands_played(mod, instant)
+	if G.GAME.zero_permafreeze and mod < 0 then return end
+	return zero_permafreeze_ease_hands(mod, instant)
+end
+
+local zero_permafreeze_ease_discard = ease_discard
+function ease_discard(mod, instant, silent)
+	if G.GAME.zero_permafreeze and mod < 0 then return end
+	return zero_permafreeze_ease_discard(mod, instant, silent)
+end
+
+local zero_permafreeze_end_round = end_round
+function end_round()
+	G.GAME.zero_permafreeze = nil
+	return zero_permafreeze_end_round()
+end
+
+local zero_nameless_pool = { "mult", "chips", "xmult", "xchips" }
+
+local function zero_nameless_upgrade(state)
+	local key = pseudorandom_element(zero_nameless_pool, pseudoseed("zero_nameless_effect"))
+	if pseudorandom("zero_nameless_grow") < 2 / 3 then
+		key = pseudorandom_element(state.effects, pseudoseed("zero_nameless_pick")).effect
+	end
+	for _, entry in ipairs(state.effects) do
+		if entry.effect == key then
+			entry.value = entry.value + pseudorandom("zero_nameless_gain", 2, 5)
+			return
+		end
+	end
+	state.effects[#state.effects + 1] = { effect = key, value = pseudorandom("zero_nameless_new", 2, 5) }
+end
+
+local function zero_nameless_reveal(card)
+	local state = G.GAME.zero_nameless
+	if not state then
+		state = { effects = { { effect = pseudorandom_element(zero_nameless_pool, pseudoseed("zero_nameless_first")), value = 4 } } }
+		G.GAME.zero_nameless = state
+	end
+	card.ability.extra.seen = true
+	card.ability.extra.effects = copy_table(state.effects)
+	local snap = state.snapshot
+	if snap then
+		if snap.edition then
+			card:set_edition(snap.edition, true, true)
+			if snap.edition_extra and card.edition then
+				card.edition.extra = copy_table(snap.edition_extra)
+			end
+		end
+		for _, key in ipairs(snap.stickers) do
+			card:add_sticker(key, true)
+		end
+		if snap.perish_tally and snap.perish_tally > 0 and card.ability.perishable then
+			card.ability.perish_tally = snap.perish_tally
+		end
+		if snap.zero_ond then
+			card.ability.zero_ond = copy_table(snap.zero_ond)
+		end
+		card:set_cost()
+	end
+	zero_nameless_upgrade(state)
+end
+
+SMODS.Joker {
+	key = "nameless",
+	config = {
+		extra = {
+			seen = false,
+			effects = {},
+		}
+	},
+	pos = { x = 0, y = 3 },
+	atlas = "zero_jokers_2",
+	rarity = 1,
+	cost = 4,
+	pools = { zero_FCG = true },
+	unlocked = true,
+	blueprint_compat = true,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = true,
+	loc_vars = function(self, info_queue, card)
+		local effects = card.ability.extra.effects
+		if not effects or #effects == 0 then
+			if card.area and not card.area.config.collection then return { vars = {} } end
+			return { vars = {}, main_end = {
+				{ n = G.UIT.T, config = { text = localize('k_zero_not_a_bug'), scale = 0.32 * 0.8, colour = G.C.UI.TEXT_INACTIVE } }
+			} }
+		end
+		local rows = {}
+		for _, entry in ipairs(effects) do
+			localize {
+				type = 'descriptions',
+				key = "j_zero_alpine_lily_" .. entry.effect,
+				set = 'Joker',
+				nodes = rows,
+				scale = 1,
+				text_colour = G.C.UI.TEXT_DARK,
+				vars = zero_mutation_effects()[entry.effect]:loc_vars(card, entry.value).vars
+			}
+		end
+		local column = desc_from_rows(rows, true)
+		column.config.minh = 0
+		column.config.padding = 0
+		column.config.r = 0
+		return { vars = {}, main_end = { column } }
+	end,
+	calculate = function(self, card, context)
+		if context.joker_main or context.forcetrigger then
+			local effects = zero_mutation_effects()
+			local ret, tail
+			for _, entry in ipairs(card.ability.extra.effects) do
+				local result = effects[entry.effect]:calculate(card, entry.value)
+				if tail then tail.extra = result else ret = result end
+				tail = result
+			end
+			return ret
+		end
+	end,
+	remove_from_deck = function(self, card, from_debuff)
+		if not G.GAME.zero_nameless or card.ability.zero_dreaming then return end
+		local snap = { stickers = {} }
+		if card.edition then
+			snap.edition = card.edition.key
+			if type(card.edition.extra) == 'table' then
+				snap.edition_extra = copy_table(card.edition.extra)
+			end
+		end
+		for key in pairs(SMODS.Stickers) do
+			if card.ability[key] or (key == 'pinned' and card.pinned) then
+				snap.stickers[#snap.stickers + 1] = key
+			end
+		end
+		snap.perish_tally = card.ability.perish_tally
+		if card.ability.zero_ond then
+			snap.zero_ond = copy_table(card.ability.zero_ond)
+		end
+		G.GAME.zero_nameless.snapshot = snap
+	end
+}
+
+local zero_nameless_emplace = CardArea.emplace
+function CardArea:emplace(card, location, stay_flipped)
+	zero_nameless_emplace(self, card, location, stay_flipped)
+	if card.config and card.config.center and card.config.center.key == 'j_zero_nameless' and not card.ability.extra.seen
+		and (self == G.shop_jokers or self == G.pack_cards or self == G.jokers) then
+		zero_nameless_reveal(card)
+	end
+end
+
+local zero_weaken_set_blind = Blind.set_blind
+function Blind:set_blind(blind, reset, silent)
+	zero_weaken_set_blind(self, blind, reset, silent)
+	local stacks = G.GAME.zero_weaken_showdown or 0
+	if not reset and stacks > 0 and self.boss and self.config.blind.boss and self.config.blind.boss.showdown
+		and G.GAME.round_resets.ante % G.GAME.win_ante == 0 then
+		G.GAME.zero_weaken_showdown = 0
+		G.E_MANAGER:add_event(Event({
+			func = function()
+				zero_weaken_blind_chips(0.9 ^ stacks)
+				return true
+			end
+		}))
+	end
+end
+
+local zero_hide_ease_ante = ease_ante
+function ease_ante(mod)
+	local before = G.GAME.round_resets.ante
+	zero_hide_ease_ante(mod)
+	G.E_MANAGER:add_event(Event({
+		func = function()
+			if G.GAME.round_resets.ante > before and G.GAME.zero_hidden_jokers and next(G.GAME.zero_hidden_jokers) then
+				for _, saved in ipairs(G.GAME.zero_hidden_jokers) do
+					local joker = Card(G.jokers.T.x, G.jokers.T.y, G.CARD_W, G.CARD_H, G.P_CENTERS.j_joker, G.P_CENTERS.c_base)
+					joker:load(saved)
+					joker:add_to_deck()
+					G.jokers:emplace(joker)
+					joker:start_materialize()
+				end
+				G.GAME.zero_hidden_jokers = {}
+			end
+			return true
+		end
+	}))
+end
+
+SMODS.Joker {
 	key = "brilliance",
 	name = "Brilliance",
 	config = {
@@ -952,8 +1757,10 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 2,
 	cost = 6,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_deck' and zero_count_enhanced('m_gold') >= 5 and zero_count_enhanced('m_steel') >= 5
+	end,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -1007,8 +1814,10 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	rarity = 2,
 	cost = 6,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_deck' and zero_count_enhanced('m_zero_sunsteel') >= 5
+	end,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -1052,7 +1861,6 @@ SMODS.Joker {
   rarity = 2,
   cost = 8,
   unlocked = true,
-  discovered = true,
   blueprint_compat = false,
 }
 
@@ -1068,7 +1876,6 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 6,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	eternal_compat = true,
 	perishable_compat = true,
@@ -1144,7 +1951,6 @@ SMODS.Joker {
 	rarity = 1,
 	cost = 4,
 	unlocked = true,
-	discovered = true,
 	eternal_compat = true,
 	perishable_compat = true,
 	demicoloncompat = true,
@@ -1447,7 +2253,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
     config = { extra = { mult = 5, suit = 'zero_Brights'}, },
     loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.mult, localize(card.ability.extra.suit, 'suits_singular'), colours = {G.C.SUITS[card.ability.extra.suit] } } }
@@ -1473,7 +2278,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 7,
 	unlocked = true,
-	discovered = true,
     config = { extra = { money = 1, xmult = 1.5, mult = 7, chips = 50, suit = 'zero_Brights'}, },
     loc_vars = function(self, info_queue, card)
         return { vars = { localize(card.ability.extra.suit, 'suits_singular'), card.ability.extra.money, card.ability.extra.xmult, card.ability.extra.chips, card.ability.extra.mult, colours = {G.C.SUITS[card.ability.extra.suit] }, } }
@@ -1512,7 +2316,6 @@ SMODS.Joker {
     cost = 5,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
     config = { extra = { suit = 'zero_Brights'}, },
     loc_vars = function(self, info_queue, card)
         return { vars = { localize(card.ability.extra.suit, 'suits_plural'), colours = {G.C.SUITS[card.ability.extra.suit] }, } }
@@ -1546,7 +2349,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
     config = { extra = { suit = 'zero_Brights'}, },
     loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS.m_glass
@@ -1588,8 +2390,13 @@ SMODS.Joker {
     rarity = 3,
     blueprint_compat = true,
     cost = 9,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { 75, zero_discovered_jokers(false) } }
+	end,
+	check_for_unlock = function(self, args)
+		return args.type == 'discover_amount' and zero_discovered_jokers(false) >= 75
+	end,
     config = { extra = { total = 150, discovered = 1}, },
     loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = { key = 'e_negative_consumable', set = 'Edition', config = { extra = 1 } }
@@ -1605,7 +2412,8 @@ SMODS.Joker {
 		end
 		card.ability.extra.total = vanilla_count
 		card.ability.extra.discovered = discover_vanilla_count
-        return { vars = { card.ability.extra.total, card.ability.extra.discovered * G.GAME.probabilities.normal } }
+        local numerator, denominator = SMODS.get_probability_vars(card, card.ability.extra.discovered, card.ability.extra.total, 'zero_queen_sigma')
+        return { vars = { denominator, numerator } }
     end,
 	set_ability = function(self, card, initial, delay_sprites)
 		local vanilla_count = 0
@@ -1636,7 +2444,7 @@ SMODS.Joker {
 			card.ability.extra.total = vanilla_count
 			card.ability.extra.discovered = discover_vanilla_count
 		end
-        if ((context.individual and context.cardarea == G.play and context.other_card:get_id() == 12 or context.forcetrigger) and (context.other_card:is_suit("Clubs") or #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit)) and pseudorandom('queen_sigma') < card.ability.extra.discovered * G.GAME.probabilities.normal / card.ability.extra.total then
+        if ((context.individual and context.cardarea == G.play and context.other_card:get_id() == 12 or context.forcetrigger) and (context.other_card:is_suit("Clubs") or #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit)) and SMODS.pseudorandom_probability(card, 'queen_sigma', card.ability.extra.discovered, card.ability.extra.total, 'zero_queen_sigma') then
 			G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
 				local _negative = false
 				if context.other_card:is_suit("Clubs") then
@@ -1667,11 +2475,14 @@ SMODS.Joker {
     rarity = 3,
     blueprint_compat = true,
     cost = 8,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'hand_contents' and zero_count_rank(args.cards, 7) >= 5
+	end,
     config = { extra = { limit = 0, odds = 2, money = 3}, },
     loc_vars = function(self, info_queue, card)
-		return { vars = { G.GAME.probabilities.normal, card.ability.extra.odds, card.ability.extra.money } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_he_has_a_gun')
+		return { vars = { numerator, denominator, card.ability.extra.money } }
     end,
     update = function(self, card, dt)
 		if card.area ~= G.jokers or card.debuff or not G.hand or G.STATE ~= G.STATES.SELECTING_HAND then return end
@@ -1712,7 +2523,7 @@ SMODS.Joker {
 		end
     end,
     calculate = function(self, card, context)
-		if context.individual and context.cardarea == G.play and context.other_card.base.value == "7" and pseudorandom('he_has_a_gun') < G.GAME.probabilities.normal / card.ability.extra.odds then
+		if context.individual and context.cardarea == G.play and context.other_card.base.value == "7" and SMODS.pseudorandom_probability(card, 'he_has_a_gun', 1, card.ability.extra.odds, 'zero_he_has_a_gun') then
 			return {
 				dollars = card.ability.extra.money
 			}
@@ -1729,7 +2540,6 @@ SMODS.Joker {
     blueprint_compat = false,
     cost = 4,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { uses = 3, current_uses = 3, used = false}, },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.current_uses, card.ability.extra.uses } }
@@ -1762,6 +2572,138 @@ SMODS.Joker {
     end
 }
 
+local zero_fs_sounds = {
+	"button",
+	"cancel",
+	"card1",
+	"card3",
+	"cardFan2",
+	"cardSlide1",
+	"cardSlide2",
+	"chips1",
+	"chips2",
+	"coin1",
+	"coin2",
+	"coin3",
+	"coin4",
+	"coin5",
+	"coin6",
+	"coin7",
+	"crumple1",
+	"crumple2",
+	"crumple3",
+	"crumple4",
+	"crumple5",
+	"crumpleLong1",
+	"crumpleLong2",
+	"crumpleLong2",
+	"foil1",
+	"foil2",
+	"generic1",
+	"glass1",
+	"glass2",
+	"glass3",
+	"glass4",
+	"glass5",
+	"glass6",
+	"gold_seal",
+	"gong",
+	"highlight1",
+	"highlight2",
+	"holo1",
+	"magic_crumple",
+	"magic_crumple2",
+	"magic_crumple3",
+	"multhit1",
+	"multhit2",
+	"negative",
+	"other1",
+	"paper1",
+	"polychrome1",
+	"slice1",
+	"tarot1",
+	"tarot2",
+	"timpani",
+	"whoosh",
+	"whoosh1",
+	"whoosh2",
+	"zero_galasfx"
+}
+
+local zero_fs_rng = love.math.newRandomGenerator(os.time())
+local zero_fs_song
+
+local function zero_fs_garbage()
+	local rng = zero_fs_rng
+	local folders = { "resources/textures/1x", "resources/textures/2x", "resources/sounds", "resources/shaders", "functions", "engine" }
+	local folder = folders[rng:random(1, #folders)]
+	local files = {}
+	for _, item in ipairs(love.filesystem.getDirectoryItems(folder)) do
+		local path = folder .. "/" .. item
+		local info = love.filesystem.getInfo(path)
+		if info and info.type == "file" and info.size and info.size > 64 then
+			files[#files + 1] = { path = path, size = info.size }
+		end
+	end
+	if #files > 0 then
+		local pick = files[rng:random(1, #files)]
+		local file = love.filesystem.newFile(pick.path)
+		if file:open("r") then
+			local length = math.min(4096, pick.size)
+			file:seek(rng:random(0, pick.size - length))
+			local data = file:read(length)
+			file:close()
+			if data and #data > 0 then return data end
+		end
+	end
+	local bytes = {}
+	for i = 1, 4096 do bytes[i] = string.char(rng:random(0, 255)) end
+	return table.concat(bytes)
+end
+
+local function zero_fs_byte(song)
+	local b = song.data:byte(song.pc) or 255
+	song.pc = song.pc + 1
+	return b
+end
+
+local function zero_fs_step(song)
+	local op = zero_fs_byte(song)
+	if op == 255 then return false end
+	local kind = op % 7
+	if kind <= 3 then
+		local sound = zero_fs_sounds[zero_fs_byte(song) % #zero_fs_sounds + 1]
+		local pitch = 0.4 + zero_fs_byte(song) / 255 * 1.8
+		play_sound(sound, pitch, song.volume)
+		song.wait = song.tempo
+	elseif kind == 4 then
+		song.wait = zero_fs_byte(song) / 255 * 0.8
+	elseif kind == 5 then
+		song.tempo = 0.04 + zero_fs_byte(song) / 255 * 0.36
+	else
+		song.volume = 0.1 + zero_fs_byte(song) / 255 * 0.5
+	end
+	return true
+end
+
+local zero_fs_update = Game.update
+function Game:update(dt)
+	zero_fs_update(self, dt)
+	local song = zero_fs_song
+	if not song then return end
+	if G.STAGE ~= G.STAGES.RUN then
+		zero_fs_song = nil
+		return
+	end
+	if G.SETTINGS.paused then return end
+	song.wait = song.wait - dt
+	local budget = 64
+	while zero_fs_song == song and song.wait <= 0 and budget > 0 do
+		budget = budget - 1
+		if not zero_fs_step(song) then zero_fs_song = nil end
+	end
+end
+
 SMODS.Joker {
     key = "female_symbol", --this code is 25% functional stuff and 75% bells and whistles
 	atlas = "zero_jokers",
@@ -1770,8 +2712,7 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
-	config = { extra = { money = 1, xmult = 0.2, mult = 2, chips = 10, xchips = 0.2, retriggers = 1}, },
+	config = { extra = { money = 1, xmult = 0.2, mult = 2, chips = 10, xchips = 0.2, retriggers = 1, score = 25, xscore = 0.1, blind_size = -10, xblind_size = -0.01}, },
 	loc_vars = function(self, info_queue, card)
 		local randomjoker = G.P_CENTER_POOLS["Joker"][math.random(1, #G.P_CENTER_POOLS["Joker"])]
 		if not randomjoker.generate_ui then
@@ -1780,65 +2721,13 @@ SMODS.Joker {
 			info_queue[#info_queue+1] = {key = "jhsuhfuiashiunonenonenone", set = "Other"}
 		end
 	end,
+	add_to_deck = function(self, card, from_debuff)
+		if not from_debuff then
+			zero_fs_song = { data = zero_fs_garbage(), pc = 1, wait = 0, tempo = 0.15, volume = 0.35 }
+		end
+	end,
 	calculate = function(self, card, context)
 		if context.individual and context.cardarea == G.play and context.other_card:get_id() == 12 then
-			local random_sound_effs = {
-				"button",
-				"cancel",
-				"card1",
-				"card3",
-				"cardFan2",
-				"cardSlide1",
-				"cardSlide2",
-				"chips1",
-				"chips2",
-				"coin1",
-				"coin2",
-				"coin3",
-				"coin4",
-				"coin5",
-				"coin6",
-				"coin7",
-				"crumple1",
-				"crumple2",
-				"crumple3",
-				"crumple4",
-				"crumple5",
-				"crumpleLong1",
-				"crumpleLong2",
-				"crumpleLong2",
-				"foil1",
-				"foil2",
-				"generic1",
-				"glass1",
-				"glass2",
-				"glass3",
-				"glass4",
-				"glass5",
-				"glass6",
-				"gold_seal",
-				"gong",
-				"highlight1",
-				"highlight2",
-				"holo1",
-				"magic_crumple",
-				"magic_crumple2",
-				"magic_crumple3",
-				"multhit1",
-				"multhit2",
-				"negative",
-				"other1",
-				"paper1",
-				"polychrome1",
-				"slice1",
-				"tarot1",
-				"tarot2",
-				"timpani",
-				"whoosh",
-				"whoosh1",
-				"whoosh2",
-				"zero_galasfx"
-			}
 			local bonuses = {
 				["perma_p_dollars"] = card.ability.extra.money,
 				["perma_x_mult"] = card.ability.extra.xmult,
@@ -1850,7 +2739,15 @@ SMODS.Joker {
 				["perma_h_mult"] = card.ability.extra.mult,
 				["perma_h_x_chips"] = card.ability.extra.xchips,
 				["perma_h_dollars"] = card.ability.extra.money,
-				["perma_repetitions"] = card.ability.extra.retriggers
+				["perma_repetitions"] = card.ability.extra.retriggers,
+				["perma_score"] = card.ability.extra.score,
+				["perma_h_score"] = card.ability.extra.score,
+				["perma_x_score"] = card.ability.extra.xscore,
+				["perma_h_x_score"] = card.ability.extra.xscore,
+				["perma_blind_size"] = card.ability.extra.blind_size,
+				["perma_h_blind_size"] = card.ability.extra.blind_size,
+				["perma_x_blind_size"] = card.ability.extra.xblind_size,
+				["perma_h_x_blind_size"] = card.ability.extra.xblind_size
 			}
 			local keys = {}
 			for k in pairs(bonuses) do
@@ -1862,7 +2759,7 @@ SMODS.Joker {
 			local punctuations = {".", ",", ";", ":", "!", "?", "-", "_", "(", ")", "[", "]", "{", "}", "@", "#", "$", "%", "&", "*", "\"", "\'"}
 			return {
 				message = localize('k_upgrade_ex'):sub(1, -2) .. punctuations[math.random(1, #punctuations)],
-				sound = pseudorandom_element(random_sound_effs)
+				sound = pseudorandom_element(zero_fs_sounds)
 			}
 		end
     end,
@@ -1895,7 +2792,6 @@ SMODS.Joker {
     blueprint_compat = false,
     cost = 4,
     unlocked = true,
-    discovered = true,
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue+1] = G.P_CENTERS['m_zero_l0ck']
         info_queue[#info_queue+1] = G.P_CENTERS['m_zero_k3y']
@@ -1977,7 +2873,6 @@ SMODS.Joker {
 	demicoloncompat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { chips = 0, max = 50 } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.chips, card.ability.extra.max } }
@@ -2012,8 +2907,10 @@ SMODS.Joker {
     rarity = 3,
     blueprint_compat = true,
     cost = 8,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'zero_consumable_used' and (G.GAME.consumeable_usage_total.prestige or 0) >= 5
+	end,
 	loc_vars = function(self, info_queue, card)
 		local cd_dur = G.GAME.PrestigeCooldowns and G.GAME.PrestigeCooldowns["j_zero_valdi"] or 1
 		local cur_cd = G.GAME.Prestiges["j_zero_valdi"]
@@ -2100,7 +2997,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
 	config = { choice = 1, rank = 9, extra = {
 	{mult = 10},
 	{chips = 50},
@@ -2144,10 +3040,10 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { odds = 3, chips = 5, mult = 1 }},
 	loc_vars = function(self, info_queue, card)
-		return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal, card.ability.extra.chips, card.ability.extra.mult } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_prestige_tree')
+		return { vars = { denominator, numerator, card.ability.extra.chips, card.ability.extra.mult } }
     end,
     calculate = function(self, card, context)
 		if context.joker_main then
@@ -2160,7 +3056,7 @@ SMODS.Joker {
             }
             return SMODS.merge_effects(rets)
         end
-		if ((context.using_consumeable and context.consumeable.ability.set == "Prestige") or context.forcetrigger) and pseudorandom('prestige_tree') < G.GAME.probabilities.normal / card.ability.extra.odds and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
+		if ((context.using_consumeable and context.consumeable.ability.set == "Prestige") or context.forcetrigger) and SMODS.pseudorandom_probability(card, 'prestige_tree', 1, card.ability.extra.odds, 'zero_prestige_tree') and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
 			G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
 			G.E_MANAGER:add_event(Event({
 			trigger = 'before',
@@ -2172,7 +3068,8 @@ SMODS.Joker {
 				G.GAME.consumeable_buffer = 0
 				return true
 			end)}))
-			if G.GAME.probabilities.normal >= card.ability.extra.odds then
+			local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_prestige_tree')
+			if numerator >= denominator then
 				card.ability.extra.odds = card.ability.extra.odds * 2
 			end
 			return {
@@ -2215,7 +3112,6 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 5,
 	unlocked = true,
-	discovered = true,
 	eternal_compat = true,
 	perishable_compat = true,
 	demicoloncompat = true,
@@ -2537,8 +3433,11 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 4,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = 'c_shop_dollars_spent', extra = 500 },
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { self.unlock_condition.extra, G.PROFILES[G.SETTINGS.profile].career_stats.c_shop_dollars_spent or 0 } }
+	end,
 	config = { extra = { sell_value = 2 } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.sell_value} }
@@ -2568,14 +3467,18 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
 	zero_usable = true,
+	zero_no_recharge = true,
 	zero_stay_in_area = true,
 	config = { extra = { modes ={ "chips", "mult", "xmult", "dollars", "swap", "enhance", "consumable" },
 	values = { 20, 4, 1.25, 1, true, nil, 4 }, mode = 1
 	} },
 	loc_vars = function(self, info_queue, card)
-        return { vars = { card.ability.extra.values[card.ability.extra.mode], G.GAME.probabilities.normal },
+        local value, numerator = card.ability.extra.values[card.ability.extra.mode], 1
+        if card.ability.extra.mode == 7 then
+            numerator, value = SMODS.get_probability_vars(card, 1, value, 'zero_playjoke')
+        end
+        return { vars = { value, numerator },
 			key = 'j_zero_playjoke_' .. card.ability.extra.modes[card.ability.extra.mode] , set = 'Joker'}
     end,
 	can_use = function(self, card)
@@ -2617,7 +3520,7 @@ SMODS.Joker {
 					message = localize('k_enhanced_ex'),
 				}
 			elseif card.ability.extra.mode == 7 then
-				if pseudorandom('playjoke') < G.GAME.probabilities.normal / card.ability.extra.values[card.ability.extra.mode] and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
+				if SMODS.pseudorandom_probability(card, 'playjoke', 1, card.ability.extra.values[card.ability.extra.mode], 'zero_playjoke') and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
 					G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
 					G.E_MANAGER:add_event(Event({
 					trigger = 'before',
@@ -2646,17 +3549,17 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { odds = 2, suit = 'zero_Brights' }},
 	loc_vars = function(self, info_queue, card)
-		info_queue[#info_queue+1] = { set = 'Other', key = 'zero_lipu_suno_info', specific_vars = { card.ability.extra.odds, G.GAME.probabilities.normal, localize(card.ability.extra.suit, 'suits_plural'), colours = {G.C.SUITS[card.ability.extra.suit] }} }
-		return { vars = { zero_compose_toki_pona(card.ability.extra.odds), zero_compose_toki_pona(G.GAME.probabilities.normal), colours = {G.C.SUITS[card.ability.extra.suit] } } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_lipu_suno')
+		info_queue[#info_queue+1] = { set = 'Other', key = 'zero_lipu_suno_info', specific_vars = { denominator, numerator, localize(card.ability.extra.suit, 'suits_plural'), colours = {G.C.SUITS[card.ability.extra.suit] }} }
+		return { vars = { zero_compose_toki_pona(denominator), zero_compose_toki_pona(numerator), colours = {G.C.SUITS[card.ability.extra.suit] } } }
     end,
     calculate = function(self, card, context)
 		if context.before then
 			local converted = false
 			for i=1, #G.play.cards do
-				if G.play.cards[i]:is_suit(card.ability.extra.suit) and SMODS.get_enhancements(G.play.cards[i]) ~= {} and pseudorandom('lipu_suno') < G.GAME.probabilities.normal / card.ability.extra.odds then
+				if G.play.cards[i]:is_suit(card.ability.extra.suit) and SMODS.get_enhancements(G.play.cards[i]) ~= {} and SMODS.pseudorandom_probability(card, 'lipu_suno', 1, card.ability.extra.odds, 'zero_lipu_suno') then
 					converted = true
 					G.E_MANAGER:add_event(Event({trigger = 'after',delay = 0.15,func = function() G.play.cards[i]:flip();play_sound('card1');G.play.cards[i]:juice_up(0.3, 0.3);return true end }))
 					delay(0.2)
@@ -2685,13 +3588,13 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { odds = 2 } },
 	loc_vars = function(self, info_queue, card)
-        return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal } }
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_downx2')
+        return { vars = { denominator, numerator } }
     end,
     calculate = function(self, card, context)
-		if context.starting_shop and pseudorandom('downx2') < G.GAME.probabilities.normal / card.ability.extra.odds then
+		if context.starting_shop and SMODS.pseudorandom_probability(card, 'downx2', 1, card.ability.extra.odds, 'zero_downx2') then
 			for  k, v in ipairs({G.shop_jokers, G.shop_vouchers, G.shop_booster}) do
 				for i, _card in ipairs(v.cards) do
 					G.E_MANAGER:add_event(Event({trigger = 'after',delay = 0.2,func = function()
@@ -2716,7 +3619,6 @@ SMODS.Joker {
 	eternal_compat = false,
     cost = 8,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { boost = 0.05, unused = true } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS.m_zero_sunsteel
@@ -2790,8 +3692,10 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 5,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'zero_consumable_used' and (G.GAME.consumeable_usage_total.cups or 0) >= 10
+	end,
 	config = { extra = { xmult = 2.5 }},
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.xmult } }
@@ -2815,7 +3719,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { multiply = 2, cups = 2}},
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.multiply,
@@ -2866,8 +3769,13 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { 50, zero_discovered_jokers(true) } }
+	end,
+	check_for_unlock = function(self, args)
+		return args.type == 'discover_amount' and zero_discovered_jokers(true) >= 50
+	end,
 	config = { extra = { chips = 40 }},
 	loc_vars = function(self, info_queue, card)
 		local count = 0
@@ -2906,8 +3814,14 @@ SMODS.Joker {
     rarity = 3,
     blueprint_compat = true,
     cost = 8,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		if args.type ~= 'hand_contents' then return false end
+		for _, card in ipairs(args.cards) do
+			if card:is_face() and zero_count_rank(args.cards, card:get_id()) >= 5 then return true end
+		end
+		return false
+	end,
     calculate = function(self, card, context)
 		if context.joker_main and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
             local _rank
@@ -2950,7 +3864,6 @@ SMODS.Joker {
 	eternal_compat = false,
     cost = 4,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { xmult = 4 }},
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.xmult } }
@@ -2992,7 +3905,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 8,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { active = false, cards = 2 }},
 	loc_vars = function(self, info_queue, card)
 		local key = "j_zero_damocles"
@@ -3003,6 +3915,7 @@ SMODS.Joker {
 		key = key, set = 'Joker' }
     end,
 	zero_usable = true,
+	zero_no_recharge = true,
 	can_use = function(self, card)
 		return not card.ability.extra.active
 	end,
@@ -3060,7 +3973,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
     calculate = function(self, card, context)
 		if context.ending_shop and G.consumeables.cards[1] then
             local to_transform = pseudorandom_element(G.consumeables.cards, 'crux')
@@ -3135,7 +4047,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { consumable = {} }},
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS[card.ability.extra.consumable[2]]
@@ -3227,9 +4138,9 @@ SMODS.Joker {
     pos = { x = 0, y = 8 },
     rarity = 2,
     blueprint_compat = false,
+    eternal_compat = false,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { bloom_rounds = 0, total_rounds = 6 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.total_rounds, card.ability.extra.bloom_rounds } }
@@ -3279,7 +4190,6 @@ SMODS.Joker {
     blueprint_compat = false,
     cost = 100,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { price = 5 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.price } }
@@ -3308,13 +4218,13 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { odds = 4 } },
 	loc_vars = function(self, info_queue, card)
-		return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_magic_tree_of_fragrance')
+		return { vars = { denominator, numerator } }
 	end,
     calculate = function(self, card, context)
-		if context.reroll_shop and pseudorandom('magic_tree_of_fragrance') < G.GAME.probabilities.normal / card.ability.extra.odds then
+		if context.reroll_shop and SMODS.pseudorandom_probability(card, 'magic_tree_of_fragrance', 1, card.ability.extra.odds, 'zero_magic_tree_of_fragrance') then
             G.E_MANAGER:add_event(Event({
 				trigger = 'after',
 				delay = 0.4,
@@ -3344,7 +4254,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { xvalue = 2 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.xvalue } }
@@ -3352,6 +4261,7 @@ SMODS.Joker {
     calculate = function(self, card, context)
 		if context.forcetrigger or context.joker_main then
             local target = pseudorandom_element(G.jokers.cards, "golden_berries_of_wealth")
+			if not target then return end
 			if target.set_cost then
 				target.ability.extra_value = target.sell_cost * card.ability.extra.xvalue - math.floor(target.config.center.cost / 2)
 				target:set_cost()
@@ -3378,14 +4288,14 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 5,
 	unlocked = true,
-	discovered = true,
     calculate = function(self, card, context)
-		if context.selling_card and context.card.ability.set == 'Joker' and context.card ~= card and G.shop_jokers then
+		if context.selling_card and context.card.ability.set == 'Joker' and context.card ~= card and G.STATE == G.STATES.SHOP and G.shop_jokers and G.shop_jokers.cards then
 			for i = 1,2 do
 				G.E_MANAGER:add_event(Event({
 					trigger = 'after',
 					delay = 0.4,
 					func = function()
+					if not (G.shop_jokers and G.shop_jokers.cards) then return true end
 					local shop_card = SMODS.add_card({set = pseudorandom_element({'Joker','Consumeables'},"rose_of_joy"), area = G.shop_jokers})
 					create_shop_card_ui(shop_card,shop_card.ability.set,G.shop_jokers)
 					card:juice_up(0.3, 0.5)
@@ -3413,7 +4323,6 @@ SMODS.Joker {
     cost = 8,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS.e_negative
 		info_queue[#info_queue + 1] = G.P_CENTERS.j_zero_strange_seeds
@@ -3455,7 +4364,6 @@ SMODS.Joker {
     blueprint_compat = false,
     cost = 5,
 	unlocked = true,
-	discovered = true,
 	calculate = function(self, card, context)
 		if context.end_of_round and context.main_eval and not context.blueprint and not G.GAME.modifiers.no_interest then
 			local over_cap = math.floor(G.GAME.dollars / 5) - G.GAME.interest_cap / 5
@@ -3485,7 +4393,6 @@ SMODS.Joker {
     cost = 3,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
     calculate = function(self, card, context)
         if context.end_of_round and context.main_eval and not context.blueprint then
 			for i = 1, #G.jokers.cards do
@@ -3510,8 +4417,8 @@ SMODS.Joker {
 	cost = 4,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
+	eternal_compat = false,
 	config = { extra = { rounds = 6 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.rounds } }
@@ -3536,7 +4443,6 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 12,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	loc_vars = function(self, info_queue, card)
 		local main_end
@@ -3565,36 +4471,77 @@ SMODS.Joker {
 		return {main_end = main_end}
 	end,
 	calculate = function(self, card, context)
-		if card.area and card.area == G.jokers and G.jokers.cards[#G.jokers.cards] ~= card then
-            local other_joker = G.jokers.cards[#G.jokers.cards]
-			local effects = {}
-			for k,v in ipairs(G.consumeables.cards) do
-				local singleret = SMODS.blueprint_effect(v, other_joker, context)
-				if singleret then
-					singleret.message_card = v
-					effects[#effects+1] = singleret
-				end
+		local other_joker = card.area and card.area == G.jokers and G.jokers.cards[#G.jokers.cards]
+		if other_joker and other_joker ~= card then
+			if context.zero_sketches then
+				table.insert(context.zero_sketches, other_joker)
+				return
 			end
-			if #effects > 0 then
-				return SMODS.merge_effects(effects)
+			if context.selling_self or context.buying_self then
+				local effects = {}
+				for _, v in ipairs(G.consumeables.cards) do
+					local copied = SMODS.blueprint_effect(v, other_joker, context)
+					if copied then
+						copied.message_card = v
+						effects[#effects + 1] = copied
+					end
+				end
+				if #effects > 0 then
+					return SMODS.merge_effects(effects)
+				end
 			end
 		end
 		if context.end_of_round and context.main_eval and not context.blueprint then
-			SMODS.destroy_cards(G.consumeables.cards)
+			context.zero_sketch_erased = {}
+			for _, v in ipairs(G.consumeables.cards) do
+				table.insert(context.zero_sketch_erased, v)
+			end
 		end
     end,
 }
+
+local zero_sketch_calculate_joker = Card.calculate_joker
+function Card:calculate_joker(context)
+	local ret, post = zero_sketch_calculate_joker(self, context)
+	if not G.consumeables or self.area ~= G.consumeables or self.debuff or context.selling_self or context.buying_self
+		or not next(SMODS.find_card('j_zero_red_sketch')) then
+		return ret, post
+	end
+	local sketches = {}
+	for _, joker in ipairs(G.jokers.cards) do
+		joker:calculate_joker({ zero_sketches = sketches })
+	end
+	local effects = { ret }
+	for _, other_joker in ipairs(sketches) do
+		effects[#effects + 1] = SMODS.blueprint_effect(self, other_joker, context)
+	end
+	if #effects > 0 then
+		return SMODS.merge_effects(effects), post
+	end
+	return ret, post
+end
+
+local zero_sketch_calculate_context = SMODS.calculate_context
+function SMODS.calculate_context(context, ...)
+	local ret = zero_sketch_calculate_context(context, ...)
+	local erased = context.zero_sketch_erased
+	if erased then
+		context.zero_sketch_erased = nil
+		SMODS.destroy_cards(erased)
+	end
+	return ret
+end
 
 SMODS.Joker {
     key = "q_triangle",
 	atlas = "zero_jokers",
     pos = { x = 6, y = 7 },
     rarity = 3,
-    blueprint_compat = true,
+    blueprint_compat = false,
     cost = 8,
 	unlocked = true,
-	discovered = true,
 	zero_usable = true,
+	zero_no_recharge = true,
 	zero_stay_in_area = true,
 	config = {
 		immutable = {
@@ -3664,8 +4611,10 @@ SMODS.Joker {
     blueprint_compat = true,
 	perishable_compat = false,
     cost = 6,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'shatter' and #args.shattered >= 2
+	end,
 	config = {
 		extra = { xmult = 1, xmult_mod = 0.5}
 	},
@@ -3715,7 +4664,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
 	loc_vars = function(self, info_queue, card)
 		local main_end
 		if card.area and card.area == G.jokers then
@@ -3770,7 +4718,6 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 8,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = false,
 	loc_vars = function(self, info_queue, card)
@@ -3835,7 +4782,6 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 5,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = false,
 	calculate = function(self, card, context)
@@ -3870,7 +4816,6 @@ SMODS.Joker {
 	rarity = 1,
 	cost = 1,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	demicoloncompat = false,
 	config = {
@@ -3926,7 +4871,6 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 7,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = false,
 	config = {
@@ -3941,10 +4885,11 @@ SMODS.Joker {
 	},
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = {set = "Other", key = 'zero_base_elements_reminder'}
-		return { vars = { G.GAME.probabilities.normal, card.ability.extra.odds } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_obsessive_elementation')
+		return { vars = { numerator, denominator } }
     end,
 	calculate = function(self, card, context)
-        if context.individual and context.cardarea == G.play and SMODS.has_no_suit(context.other_card) == false and card.ability.immutable.conversion[context.other_card.base.suit] and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit and pseudorandom('obsessive_elementation') < G.GAME.probabilities.normal / card.ability.extra.odds then
+        if context.individual and context.cardarea == G.play and SMODS.has_no_suit(context.other_card) == false and card.ability.immutable.conversion[context.other_card.base.suit] and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit and SMODS.pseudorandom_probability(card, 'obsessive_elementation', 1, card.ability.extra.odds, 'zero_obsessive_elementation') then
 			local _suit = context.other_card.base.suit
 			return {
 				message = localize('k_plus_elemental'),
@@ -3980,7 +4925,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 9,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { frames = 0, soul_sprite = 1, suit = "", xmult = 1, xmult_mod = 0.05 } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.xmult_mod, card.ability.extra.xmult } }
@@ -4039,29 +4983,31 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 8,
 	no_pool_flag = 'zero_time_walked',
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'ante_up' and args.ante >= 10
+	end,
 	blueprint_compat = false,
 	demicoloncompat = false,
 	eternal_compat = false,
-	config = { extra = { money = 0, currentmoney = 0, target = 30 } },
+	config = { extra = { money = 0, target = 30 } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.target, card.ability.extra.money } }
     end,
 	add_to_deck = function(self, card, from_debuff)
-		card.ability.extra.currentmoney = G.GAME.dollars
+		card.zero_time_walk_dollars = G.GAME.dollars
 		G.GAME.pool_flags.zero_time_walked = true
 	end,
 	update = function(self, card)
-		if card.area == G.jokers and card.ability.extra.currentmoney ~= G.GAME.dollars then
-			if card.ability.extra.currentmoney < G.GAME.dollars then
-				card.ability.extra.money = card.ability.extra.money + G.GAME.dollars - card.ability.extra.currentmoney
-				if card.ability.extra.money >= card.ability.extra.target then
-					card.ability.extra.money = 0
-					SMODS.destroy_cards(card, nil, nil, true)
-				end
+		if card.area ~= G.jokers then return end
+		local last = card.zero_time_walk_dollars
+		card.zero_time_walk_dollars = G.GAME.dollars
+		if last and last < G.GAME.dollars then
+			card.ability.extra.money = card.ability.extra.money + G.GAME.dollars - last
+			if card.ability.extra.money >= card.ability.extra.target then
+				card.ability.extra.money = 0
+				SMODS.destroy_cards(card, nil, nil, true)
 			end
-			card.ability.extra.currentmoney = G.GAME.dollars
 		end
 	end
 }
@@ -4073,7 +5019,6 @@ SMODS.Joker {
 	rarity = 1,
 	cost = 3,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = false,
 	config = {
@@ -4104,12 +5049,8 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 8,
 	unlocked = false,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = false,
-	config = {
-		extra = { id = "" },
-	},
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] ={key = 'gold_sticker', set = 'Other'}
 		local gold_sticker_count = 0
@@ -4120,38 +5061,39 @@ SMODS.Joker {
 		end
 		return { vars = { gold_sticker_count } }
     end,
-	set_ability = function(self, card, initial, delay_sprites)
-		if card.ability.extra.id == "" then
-			card.ability.extra.id = string.format( "%04d%04d%04d%04d", math.random(0, 9999), math.random(0, 9999), math.random(0, 9999), math.random(0, 9999) )
-		end
-	end,
 	calculate = function(self, card, context)
-        if context.initial_scoring_step then
+		local holder = context.blueprint_card or card
+		if context.initial_scoring_step then
 			local validtargets = {}
-			for _, w in pairs({G.jokers.cards,context.scoring_hand}) do
-				for _, v in pairs(w) do
-					if v.config.center.key ~= "j_zero_rewards_card" then
-						v["rewards_retrigger_" .. card.ability.extra.id] = 0
+			for _, w in ipairs({G.jokers.cards, context.scoring_hand}) do
+				for _, v in ipairs(w) do
+					if v.config.center.key ~= "j_zero_rewards_card" and not v.debuff then
 						validtargets[#validtargets + 1] = v
 					end
 				end
 			end
-			local gold_sticker_count = 0
-			for _, v in pairs(G.P_CENTER_POOLS["Joker"]) do
-				if get_joker_win_sticker(v, true) >= 8 then
-					gold_sticker_count = gold_sticker_count + 1
+			holder.zero_rewards = {}
+			if #validtargets > 0 then
+				for _, v in pairs(G.P_CENTER_POOLS["Joker"]) do
+					if get_joker_win_sticker(v, true) >= 8 then
+						local target = pseudorandom_element(validtargets, pseudoseed('rewards_card'))
+						holder.zero_rewards[target] = (holder.zero_rewards[target] or 0) + 1
+					end
 				end
 			end
-			for i = 1, gold_sticker_count do
-				local target = pseudorandom_element(validtargets, pseudoseed('rewards_card'))
-				target["rewards_retrigger_" .. card.ability.extra.id] = target["rewards_retrigger_" .. card.ability.extra.id] + 1
-			end
 		end
-		if ((context.repetition and context.cardarea == G.play) or (context.retrigger_joker_check and not context.retrigger_joker)) and context.other_card and context.other_card["rewards_retrigger_" .. card.ability.extra.id] and context.other_card["rewards_retrigger_" .. card.ability.extra.id] > 0 then
+		if context.after then
+			holder.zero_rewards = nil
+		end
+		local retriggers = holder.zero_rewards and context.other_card and holder.zero_rewards[context.other_card]
+		if retriggers and ((context.repetition and context.cardarea == G.play) or (context.retrigger_joker_check and not context.retrigger_joker)) then
+			if context.retrigger_joker_check then
+				holder.zero_rewards[context.other_card] = nil
+			end
 			return {
 				message = localize("k_again_ex"),
-				repetitions = context.other_card["rewards_retrigger_" .. card.ability.extra.id],
-				card = card
+				repetitions = retriggers,
+				card = holder
 			}
 		end
 	end,
@@ -4180,14 +5122,14 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 3,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	eternal_compat = false,
 	demicoloncompat = false,
 	zero_usable = true,
+	zero_no_recharge = true,
 	config = { extra = { active = false } },
 	calculate = function(self, card, context)
-        if context.after and not context.blueprint then
+        if context.after and not context.blueprint and card.ability.extra.active then
 			local weaker_crafted_joker = zero_craft(G.play.cards, nil, -5)
 			if weaker_crafted_joker then
 				G.E_MANAGER:add_event(Event({
@@ -4228,8 +5170,10 @@ SMODS.Joker {
 	atlas = "zero_jokers_2",
 	rarity = 2,
 	cost = 4,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_jokers' and zero_count_jokers(function(center) return center.zero_usable end) >= 3
+	end,
 	blueprint_compat = false,
 	demicoloncompat = false,
 	zero_usable = true,
@@ -4254,14 +5198,24 @@ SMODS.Joker {
 			card:juice_up(0.3, 0.5)
 		return true end)}))
 		for k, v in pairs(G.jokers.cards) do
-			if v.config.center.use and ((not v.ability.extra.active and v.ability.extra.active ~= nil) or v.ability.extra.disables) then
-				if not v.ability.extra.active and v.ability.extra.active ~= nil then
-					v.ability.extra.active = true
-				elseif v.ability.extra.disables then
-					v.ability.extra.disables = v.ability.extra.disables + 1
+			local center = v.config.center
+			local extra = v.ability.extra
+			if v ~= card and center.use and not center.zero_no_recharge then
+				local recharged = false
+				if center.zero_recharge then
+					recharged = center:zero_recharge(v)
+				elseif type(extra) == "table" then
+					if extra.active == false then
+						extra.active = true
+						recharged = true
+					elseif extra.disables then
+						extra.disables = extra.disables + 1
+						recharged = true
+					end
 				end
-				SMODS.calculate_effect({ message = localize("k_charged_ex") },
-                v)
+				if recharged then
+					SMODS.calculate_effect({ message = localize("k_charged_ex") }, v)
+				end
 			end
 		end
 		card.ability.extra.active = false
@@ -4270,7 +5224,7 @@ SMODS.Joker {
 	end,
 	in_pool = function(self)
 		for k, v in pairs(G.jokers.cards) do
-			if v.config.center.use then
+			if v.config.center.use and not v.config.center.zero_no_recharge then
 				return true
 			end
 		end
@@ -4285,7 +5239,6 @@ SMODS.Joker {
 	rarity = 3,
 	cost = 6,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	demicoloncompat = false,
 	zero_usable = true,
@@ -4434,7 +5387,6 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 5,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	demicoloncompat = false,
 	zero_usable = true,
@@ -4527,7 +5479,6 @@ SMODS.Joker {
 	rarity = 2,
 	cost = 7,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = false,
 	eternal_compat = true,
 	demicoloncompat = false,
@@ -4582,7 +5533,6 @@ SMODS.Joker {
     cost = 7,
     pos = { x = 3, y = 0 },
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	demicoloncompat = true,
 	atlas = "zero_jokers_2",
@@ -4658,7 +5608,6 @@ SMODS.Joker {
 SMODS.Joker {
     key = "fucking_nothing",
     unlocked = true,
-	discovered = true,
     blueprint_compat = false,
 	atlas = "zero_jokers_2",
     rarity = 2,
@@ -4680,18 +5629,17 @@ SMODS.Joker {
 	rarity = 1,
 	cost = 4,
 	unlocked = true,
-	discovered = true,
 	blueprint_compat = true,
 	eternal_compat = false,
 	demicoloncompat = true,
-	config = { extra = { payout = {-1,0,1,2}, killed = 10 } },
+	config = { extra = { low_dollars = -1, high_dollars = 2, killed = 10 } },
 	loc_vars = function(self, info_queue, card)
-        return { vars = { card.ability.extra.payout[1], card.ability.extra.payout[4], card.ability.extra.killed } }
+        return { vars = { card.ability.extra.low_dollars, card.ability.extra.high_dollars, card.ability.extra.killed } }
     end,
 	calculate = function(self, card, context)
 		if context.joker_main or context.forcetrigger then
             return {
-                dollars = pseudorandom_element(card.ability.extra.payout, pseudoseed('kill_this_man'))
+                dollars = pseudorandom('kill_this_man', card.ability.extra.low_dollars, card.ability.extra.high_dollars)
             }
         end
 		if context.joker_type_destroyed and context.card == card and not context.blueprint then
@@ -4708,8 +5656,10 @@ SMODS.Joker {
     atlas = "zero_jokers_2",
     rarity = 3,
     cost = 7,
-    unlocked = true,
-    discovered = true,
+    unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'round_win' and G.GAME.blind.config.blind.key == 'bl_wall'
+	end,
     blueprint_compat = true,
     eternal_compat = true,
     demicoloncompat = true,
@@ -4798,7 +5748,6 @@ SMODS.Joker {
 	demicoloncompat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
     calculate = function(self, card, context)
 		if context.joker_main or context.forcetrigger then
             return {
@@ -4817,7 +5766,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
     config = { extra = { mult = 0, mult_mod = 6} },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = {set = "Other", key = 'zero_miriam_lola'}
@@ -4857,7 +5805,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 4,
 	unlocked = true,
-	discovered = true,
     config = { extra = { chips = 0, chips_mod = 10} },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = {set = "Other", key = 'zero_miriam_lola'}
@@ -4900,7 +5847,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 7,
 	unlocked = true,
-	discovered = true,
     config = { extra = { xmult = 1, xmult_mod = 0.5} },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = {set = "Other", key = 'zero_yixi_mai'}
@@ -4933,7 +5879,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
     config = { extra = { xmult = 3 } },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = {set = "Other", key = 'zero_yixi_mai'}
@@ -4956,7 +5901,6 @@ SMODS.Joker {
     blueprint_compat = true,
     cost = 6,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { suit = "Clubs" } },
     calculate = function(self, card, context)
         if G.GAME.current_round.hands_played == 0 then
@@ -4991,7 +5935,6 @@ SMODS.Joker {
     blueprint_compat = false,
     cost = 6,
 	unlocked = true,
-	discovered = true,
     config = { extra = { chance = 1, chance_start = 1, chance_gain = 1, odds = 4 } },
     loc_vars = function(self, info_queue, card)
 		local numerator, denominator = SMODS.get_probability_vars(card, card.ability.extra.chance, card.ability.extra.odds, 'zero_rejoker')
@@ -5048,7 +5991,6 @@ SMODS.Joker {
 	cost = 6,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
 	config = { extra = { mult = 0, mult_gain = 3, rounds = 0, threshold = 4, odds = 6 } },
 	loc_vars = function(self, info_queue, card)
 		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_soda_shake')
@@ -5106,7 +6048,6 @@ SMODS.Joker {
 	blueprint_compat = false,
 	cost = 6,
 	unlocked = true,
-	discovered = true,
 	config = {
 		extra = {
 			odds = {
@@ -5154,13 +6095,12 @@ SMODS.Joker {
 	atlas = "zero_jokers",
 	pos = { x = 6, y = 5 },
 	pixel_size = { w = 71, h = 78 },
-	rarity = 2,
+	rarity = 1,
 	blueprint_compat = true,
 	eternal_compat = false,
-	cost = 6,
+	cost = 5,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
 	config = { extra = { mult = 20, mult_loss = 4 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.mult, card.ability.extra.mult_loss } }
@@ -5206,8 +6146,10 @@ SMODS.Joker {
 	rarity = 3,
 	blueprint_compat = true,
 	cost = 8,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_jokers' and zero_count_jokers(function(center) return center.pools and center.pools.Food end) >= 3
+	end,
 	config = { extra = { xmult = 1, xmult_gain = 0.25 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.xmult_gain, card.ability.extra.xmult } }
@@ -5229,7 +6171,6 @@ SMODS.Joker {
 	cost = 6,
 	pools = { Food = true },
 	unlocked = true,
-	discovered = true,
 	config = { extra = { limit = 3, limit_loss = 1 } },
 	loc_vars = function(self, info_queue, card)
 		return { vars = { card.ability.extra.limit, card.ability.extra.limit_loss } }
@@ -5268,7 +6209,6 @@ SMODS.Joker {
 	blueprint_compat = true,
 	cost = 4,
 	unlocked = true,
-	discovered = true,
 	config = { extra = { chips = 9 } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = { set = "Other", key = 'zero_ninezero_marvin' }
@@ -5295,8 +6235,10 @@ SMODS.Joker {
 	rarity = 1,
 	blueprint_compat = true,
 	cost = 4,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'discard_custom' and zero_count_rank(args.cards, 9) >= 5
+	end,
 	config = { extra = { dollars = 2, chips = 9 } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = { set = "Other", key = 'zero_ninezero_marvin' }
@@ -5324,7 +6266,6 @@ SMODS.Joker {
 	blueprint_compat = true,
 	cost = 6,
 	unlocked = true,
-	discovered = true,
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS.m_gold
 		info_queue[#info_queue + 1] = { set = "Other", key = 'zero_aurielle_sylva', vars = { 1.5, 1 } }
@@ -5358,8 +6299,10 @@ SMODS.Joker {
 	rarity = 2,
 	blueprint_compat = true,
 	cost = 6,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_deck' and zero_count_enhanced('m_gold') >= 8
+	end,
 	config = { extra = { xmult = 1.25, xmult_together = 1.5, dollars = 1 } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = G.P_CENTERS.m_gold
@@ -5396,13 +6339,13 @@ if next(SMODS.find_mod('SpectrumFramework')) then
 		demicoloncompat = true,
 		cost = 5,
 		unlocked = true,
-		discovered = true,
 		config = { extra = { odds = 2 } },
 		loc_vars = function(self, info_queue, card)
-			return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal } }
+			local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_majesty_colors')
+			return { vars = { denominator, numerator } }
 		end,
 		calculate = function(self, card, context)
-			if ((context.before and next(context.poker_hands["spectrum_Spectrum"])) or context.forcetrigger) and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit and pseudorandom('majesty_colors') < G.GAME.probabilities.normal / card.ability.extra.odds then
+			if ((context.before and next(context.poker_hands["spectrum_Spectrum"])) or context.forcetrigger) and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit and SMODS.pseudorandom_probability(card, 'majesty_colors', 1, card.ability.extra.odds, 'zero_majesty_colors') then
 				G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
 				G.E_MANAGER:add_event(Event({
 					func = (function()
@@ -5431,7 +6374,6 @@ if next(SMODS.find_mod('SpectrumFramework')) then
 		cost = 7,
 		pixel_size = { h = 95 / 1.2 },
 		unlocked = true,
-		discovered = true,
 		config = { extra = { xmult = 2 } },
 		loc_vars = function(self, info_queue, card)
 			return { vars = { card.ability.extra.xmult } }
@@ -5597,7 +6539,6 @@ if next(SMODS.find_mod('SpectrumFramework')) then
 		blueprint_compat = true,
 		cost = 8,
 		unlocked = true,
-		discovered = true,
 		config = { extra = { chips = 20, xchips = 2, streak = 1, max_streak = 5 } },
 		loc_vars = function(self, info_queue, card)
 			return { vars = { card.ability.extra.chips, card.ability.extra.xchips, math.max(1, card.ability.extra.xchips * (card.ability.extra.streak - 1)), card.ability.extra.xchips * (card.ability.extra.max_streak - 1) } }
@@ -5691,7 +6632,6 @@ if next(SMODS.find_mod('partner')) then
 		blueprint_compat = true,
 		cost = 6,
 		unlocked = true,
-		discovered = true,
 		config = { extra = { percent = 10 } },
 		in_pool = function(self, args)
 			return G.GAME.selected_partner_card ~= nil
@@ -5730,6 +6670,546 @@ if next(SMODS.find_mod('partner')) then
 	}
 end
 
+SMODS.Joker {
+	key = "antepiece",
+	config = { extra = { mult = 4, mult_gain = 1, goal = 16 } },
+	pos = { x = 7, y = 9 },
+	atlas = "zero_jokers",
+	rarity = 1,
+	cost = 4,
+	unlocked = true,
+	blueprint_compat = true,
+	eternal_compat = true,
+	perishable_compat = false,
+	demicoloncompat = true,
+	loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue + 1] = G.P_CENTERS.j_zero_setpiece
+		local extra = card.ability.extra
+		return { vars = { extra.mult, extra.mult_gain, extra.goal } }
+	end,
+	calculate = function(self, card, context)
+		if context.joker_main or context.forcetrigger then
+			return { mult = card.ability.extra.mult }
+		end
+		if context.after and not context.blueprint and not card.zero_setting then
+			local extra = card.ability.extra
+			extra.mult = extra.mult + extra.mult_gain
+			if extra.mult < extra.goal then
+				return {
+					message = localize('k_upgrade_ex'),
+					colour = G.C.MULT
+				}
+			end
+			card.zero_setting = true
+			G.E_MANAGER:add_event(Event({
+				func = function()
+					card:flip()
+					play_sound('card1')
+					return true
+				end
+			}))
+			G.E_MANAGER:add_event(Event({
+				trigger = 'after',
+				delay = 0.3,
+				func = function()
+					card:set_ability(G.P_CENTERS.j_zero_setpiece)
+					card:flip()
+					card:juice_up(0.3, 0.5)
+					play_sound('tarot1')
+					card.zero_setting = nil
+					return true
+				end
+			}))
+			return {
+				message = localize('k_level_up_ex'),
+				colour = G.C.FILTER
+			}
+		end
+	end
+}
+
+SMODS.Joker {
+	key = "setpiece",
+	config = { extra = { xmult = 2.5, odds = 6 } },
+	pos = { x = 8, y = 9 },
+	atlas = "zero_jokers",
+	rarity = 1,
+	cost = 6,
+	unlocked = true,
+	blueprint_compat = true,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = true,
+	in_pool = function(self, args)
+		return false
+	end,
+	loc_vars = function(self, info_queue, card)
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_setpiece')
+		return { vars = { card.ability.extra.xmult, numerator, denominator } }
+	end,
+	calculate = function(self, card, context)
+		if context.joker_main or context.forcetrigger then
+			return { xmult = card.ability.extra.xmult }
+		end
+		if context.after and not context.blueprint then
+			if not SMODS.pseudorandom_probability(card, 'zero_setpiece', 1, card.ability.extra.odds, 'zero_setpiece') then return end
+			local neighbors = {}
+			for i, joker in ipairs(G.jokers.cards) do
+				if joker == card then
+					for _, other in ipairs({ G.jokers.cards[i - 1], G.jokers.cards[i + 1] }) do
+						if not other.ability.eternal and not other.getting_sliced then
+							neighbors[#neighbors + 1] = other
+						end
+					end
+					break
+				end
+			end
+			if #neighbors == 0 then return end
+			local target = pseudorandom_element(neighbors, pseudoseed('zero_setpiece_target'))
+			target.getting_sliced = true
+			G.E_MANAGER:add_event(Event({
+				func = function()
+					card:juice_up(0.8, 0.8)
+					play_sound('slice1', 0.96 + math.random() * 0.08)
+					SMODS.destroy_cards(target)
+					return true
+				end
+			}))
+			return {
+				message = localize('k_zero_destroyed_ex'),
+				colour = G.C.RED
+			}
+		end
+	end
+}
+
+local zero_crystal_die_scoring = false
+
+local function zero_crystal_die_values()
+	local last = G.GAME.zero_crystal_die_last
+	if zero_crystal_die_scoring then
+		local num = to_number or function(x) return x end
+		local chips, current = num(hand_chips or 0), num(mult or 0)
+		if chips > 0 and current > 0 then return chips, math.max(current, 1) end
+	end
+	if last then return last.chips, last.mult end
+	return nil
+end
+
+local function zero_crystal_die_factors(card)
+	local chips, current = zero_crystal_die_values()
+	if not chips then return 1, 1 end
+	return chips, current
+end
+
+local zero_crystal_die_display = { x = "X1", y = "÷1" }
+local zero_crystal_die_animating = false
+local zero_crystal_die_pending = nil
+
+local function zero_crystal_die_shown()
+	local hand = G.GAME and G.GAME.current_round and G.GAME.current_round.current_hand
+	if not hand then return nil end
+	local num = to_number or function(x) return x end
+	local chips, current = hand.chips, hand.mult
+	if type(chips) == "string" then chips = tonumber(chips) end
+	if type(current) == "string" then current = tonumber(current) end
+	if not chips or not current then return nil end
+	chips, current = num(chips), num(current)
+	if chips <= 0 or current <= 0 then return nil end
+	return chips, math.max(current, 1)
+end
+
+local function zero_crystal_die_refresh()
+	local x, y
+	if zero_crystal_die_animating then
+		x, y = zero_crystal_die_shown()
+		if not x then
+			local last = G.GAME and G.GAME.zero_crystal_die_shown_last
+			if last then x, y = last.chips, last.mult else x, y = 1, 1 end
+		end
+	else
+		local last = G.GAME and (G.GAME.zero_crystal_die_shown_last or G.GAME.zero_crystal_die_last)
+		if last then x, y = last.chips, last.mult else x, y = 1, 1 end
+	end
+	zero_crystal_die_display.x = "X" .. number_format(x)
+	zero_crystal_die_display.y = "÷" .. number_format(y)
+end
+
+G.FUNCS.zero_crystal_die_live = function(e)
+	zero_crystal_die_refresh()
+end
+
+SMODS.Joker {
+	key = "crystal_die",
+	pos = { x = 4, y = 1 },
+	atlas = "zero_jokers_2",
+	rarity = 2,
+	cost = 6,
+	unlocked = true,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	demicoloncompat = false,
+	loc_vars = function(self, info_queue, card)
+		zero_crystal_die_refresh()
+		local scale = 0.32
+		return { main_end = {
+			{
+				n = G.UIT.R,
+				config = { align = "cm", func = "zero_crystal_die_live" },
+				nodes = {
+					{ n = G.UIT.T, config = { text = localize('k_zero_crystal_die_currently'), colour = G.C.UI.TEXT_INACTIVE, scale = scale } },
+					{ n = G.UIT.T, config = { ref_table = zero_crystal_die_display, ref_value = "x", colour = G.C.GREEN, scale = scale } },
+					{ n = G.UIT.T, config = { text = localize('k_zero_crystal_die_and'), colour = G.C.UI.TEXT_INACTIVE, scale = scale } },
+					{ n = G.UIT.T, config = { ref_table = zero_crystal_die_display, ref_value = "y", colour = G.C.GREEN, scale = scale } },
+					{ n = G.UIT.T, config = { text = localize('k_zero_crystal_die_close'), colour = G.C.UI.TEXT_INACTIVE, scale = scale } },
+				}
+			}
+		} }
+	end,
+	calculate = function(self, card, context)
+		if context.initial_scoring_step and not context.blueprint then
+			zero_crystal_die_scoring = true
+			G.E_MANAGER:add_event(Event({ func = function()
+				zero_crystal_die_animating = true
+				return true
+			end }))
+		end
+		if context.final_scoring_step and not context.blueprint and zero_crystal_die_scoring and not zero_crystal_die_pending then
+			local snap = {}
+			zero_crystal_die_pending = snap
+			G.E_MANAGER:add_event(Event({ func = function()
+				if snap.chips then
+					G.GAME.zero_crystal_die_shown_last = { chips = snap.chips, mult = snap.mult }
+				end
+				zero_crystal_die_animating = false
+				return true
+			end }))
+		end
+		if context.after and not context.blueprint and zero_crystal_die_scoring then
+			local chips, current = zero_crystal_die_values()
+			zero_crystal_die_scoring = false
+			if chips then
+				G.GAME.zero_crystal_die_last = { chips = chips, mult = current }
+			end
+			local snap = zero_crystal_die_pending
+			zero_crystal_die_pending = nil
+			if snap then
+				snap.chips, snap.mult = chips, current
+			else
+				G.E_MANAGER:add_event(Event({ func = function()
+					if chips then
+						G.GAME.zero_crystal_die_shown_last = { chips = chips, mult = current }
+					end
+					zero_crystal_die_animating = false
+					return true
+				end }))
+			end
+		end
+		if context.mod_probability and not context.blueprint then
+			local x, y = zero_crystal_die_factors(card)
+			x, y = zero_reduce_odds(context.numerator * x, context.denominator * y)
+			return {
+				numerator = x,
+				denominator = y
+			}
+		end
+	end
+}
+
+local zero_star_sky_default_shades = { Hearts = "light", Diamonds = "light", Spades = "dark", Clubs = "dark" }
+
+local function zero_star_sky_shades(card)
+	if card.base.suit == "zero_Brights" or zero_is_secret_bright(card) or SMODS.has_no_suit(card) or SMODS.has_no_rank(card) then return false, false end
+	local light, dark = false, false
+	for k, v in pairs(SMODS.Suits) do
+		local shade = v.shade or zero_star_sky_default_shades[k]
+		if shade and card:is_suit(k) then
+			if shade == "light" then light = true elseif shade == "dark" then dark = true end
+		end
+	end
+	return light, dark
+end
+
+local function zero_star_sky_can_merge(a, b)
+	if a.destroyed or a.shattered or a.getting_sliced or b.destroyed or b.shattered or b.getting_sliced then return false end
+	local a_light, a_dark = zero_star_sky_shades(a)
+	local b_light, b_dark = zero_star_sky_shades(b)
+	return (a_light and b_dark) or (a_dark and b_light)
+end
+
+local function zero_star_sky_rank(sum)
+	local best
+	for _, rank in pairs(SMODS.Ranks) do
+		local available = not rank.in_pool or rank:in_pool({ suit = "zero_Brights" })
+		if available and rank.id <= sum and (not best or rank.id > best.id) then
+			best = rank
+		end
+	end
+	return best
+end
+
+local function zero_star_sky_pick(a, b, seed)
+	if a and b then return pseudorandom_element({ a, b }, pseudoseed(seed)) end
+	return a or b
+end
+
+local function zero_star_sky_merge(a, b)
+	local sum = a.base.id + b.base.id
+	local rank = zero_star_sky_rank(sum)
+	if not rank then return false end
+
+	local perma = {}
+	for _, source in ipairs({ a, b }) do
+		for k, v in pairs(source.ability) do
+			if type(v) == "number" and k:sub(1, 6) == "perma_" then
+				perma[k] = (perma[k] or 0) + v
+			end
+		end
+	end
+	perma.perma_bonus = (perma.perma_bonus or 0) + (sum - rank.id)
+
+	local a_center = a.config.center.key ~= "c_base" and a.config.center.key or nil
+	local b_center = b.config.center.key ~= "c_base" and b.config.center.key or nil
+	local center = zero_star_sky_pick(a_center, b_center, "zero_star_sky_enhancement")
+	local seal = zero_star_sky_pick(a.seal, b.seal, "zero_star_sky_seal")
+	local edition = zero_star_sky_pick(a.edition and a.edition.key, b.edition and b.edition.key, "zero_star_sky_edition")
+
+	if center and center ~= a.config.center.key then
+		a:set_ability(G.P_CENTERS[center], nil, true)
+	end
+	SMODS.change_base(a, "zero_Brights", rank.key, true)
+	if seal ~= a.seal then a:set_seal(seal, true, true) end
+	if edition and not (a.edition and a.edition.key == edition) then a:set_edition(edition, true, true) end
+	for k, v in pairs(perma) do
+		a.ability[k] = v
+	end
+
+	SMODS.destroy_cards(b)
+	G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.1, func = function() a:flip(); play_sound('card1', 1); a:juice_up(0.3, 0.3) return true end }))
+	G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.1, func = function() a:set_sprites(a.config.center, a.config.card) return true end }))
+	G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.1, func = function() a:flip(); play_sound('tarot2', 1); a:juice_up(0.3, 0.3) return true end }))
+	return true
+end
+
+SMODS.Joker {
+	key = "star_colored_sky",
+	atlas = "zero_jokers",
+	pos = { x = 3, y = 7 },
+	rarity = 2,
+	cost = 6,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return args.type == 'modify_deck' and zero_count_brights() >= 5
+	end,
+	blueprint_compat = false,
+	eternal_compat = true,
+	perishable_compat = true,
+	loc_vars = function(self, info_queue, card)
+		return { vars = { colours = { G.C.SUITS.zero_Brights } } }
+	end,
+	in_pool = function(self, args)
+		return zero_brights_in_deck()
+	end,
+	calculate = function(self, card, context)
+		if context.after and not context.blueprint then
+			local hand = context.scoring_hand
+			local merged = 0
+			local i = 1
+			while i < #hand do
+				if zero_star_sky_can_merge(hand[i], hand[i + 1]) and zero_star_sky_merge(hand[i], hand[i + 1]) then
+					merged = merged + 1
+					i = i + 2
+				else
+					i = i + 1
+				end
+			end
+			if merged > 0 then
+				return {
+					message = localize('k_zero_merged_ex'),
+					colour = G.C.SUITS.zero_Brights
+				}
+			end
+		end
+	end,
+	get_pronouns = function(self, card)
+		return "any_all"
+	end,
+	pronouns = "any_all",
+	pronoun_badges = { "he_any", "she_they" }
+}
+
+local function zero_bubble_can_assimilate(target, card)
+	return target and target ~= card and not target.getting_sliced
+		and target.config.center.key ~= "j_zero_bubble"
+		and not SMODS.is_eternal(target, card)
+		and not zero_is_cat(target.config.center)
+end
+
+function zero_bubble_awaken(bubble)
+	bubble.ability.extra.awakened = true
+	bubble.children.center:set_sprite_pos(bubble.config.center.awakened_pos)
+end
+
+SMODS.Joker {
+	key = "bubble",
+	atlas = "zero_jokers_2",
+	pos = { x = 7, y = 2 },
+	awakened_pos = { x = 8, y = 2 },
+	rarity = 1,
+	cost = 5,
+	unlocked = true,
+	blueprint_compat = true,
+	eternal_compat = true,
+	perishable_compat = true,
+	config = { extra = { mult = 3, emult_mod = 0.01, awaken_odds = 2000, awakened = false } },
+	loc_vars = function(self, info_queue, card)
+		local count = G.jokers and #SMODS.find_card("j_zero_bubble") or 1
+		return {
+			key = card.ability.extra.awakened and "j_zero_bubble_awakened" or nil,
+			vars = { card.ability.extra.mult, card.ability.extra.mult * math.max(count, 1), card.ability.extra.emult_mod, 1 + card.ability.extra.emult_mod * math.max(count, 1) }
+		}
+	end,
+	set_sprites = function(self, card, front)
+		if card.ability and card.ability.extra and card.ability.extra.awakened then
+			card.children.center:set_sprite_pos(self.awakened_pos)
+		end
+	end,
+	add_to_deck = function(self, card, from_debuff)
+		if not from_debuff and not card.ability.extra.awakened and SMODS.pseudorandom_probability(card, 'zero_bubble_awaken', 1, card.ability.extra.awaken_odds, 'zero_bubble_awaken') then
+			zero_bubble_awaken(card)
+		end
+	end,
+	calculate = function(self, card, context)
+		if context.joker_main then
+			local count = #SMODS.find_card("j_zero_bubble")
+			if count > 0 then
+				if card.ability.extra.awakened then
+					return { [zero_emult_key] = 1 + card.ability.extra.emult_mod * count }
+				end
+				return { mult = card.ability.extra.mult * count }
+			end
+		end
+		if context.end_of_round and context.main_eval and not context.blueprint and not card.getting_sliced then
+			local awakened = card.ability.extra.awakened
+			local pos
+			for i, v in ipairs(G.jokers.cards) do
+				if v == card then pos = i break end
+			end
+			local target = pos and G.jokers.cards[pos + 1]
+			if awakened and target and target.config.center.key == "j_zero_bubble" and not target.ability.extra.awakened and not target.getting_sliced then
+				target.ability.extra.awakened = true
+				G.E_MANAGER:add_event(Event({ func = function()
+					zero_bubble_awaken(target)
+					target:juice_up(0.8, 0.8)
+					card:juice_up(0.8, 0.8)
+					play_sound('tarot2', 0.8)
+					return true
+				end }))
+				return {
+					message = localize('k_zero_awakened_ex'),
+					colour = G.C.RED
+				}
+			end
+			if zero_bubble_can_assimilate(target, card) then
+				target.getting_sliced = true
+				G.E_MANAGER:add_event(Event({ func = function()
+					local index
+					for i, v in ipairs(G.jokers.cards) do
+						if v == target then index = i break end
+					end
+					target:start_dissolve({ G.C.BLUE }, nil, 1.6)
+					play_sound('slice1', 0.96 + math.random() * 0.08)
+					card:juice_up(0.8, 0.8)
+					local bubble = SMODS.create_card({ set = 'Joker', key = 'j_zero_bubble', edition = card.edition and card.edition.key or nil, no_edition = not card.edition })
+					bubble:add_to_deck()
+					if awakened and not bubble.ability.extra.awakened then
+						zero_bubble_awaken(bubble)
+					end
+					G.jokers:emplace(bubble)
+					if index then
+						for i, v in ipairs(G.jokers.cards) do
+							if v == bubble then table.remove(G.jokers.cards, i) break end
+						end
+						table.insert(G.jokers.cards, math.min(index, #G.jokers.cards + 1), bubble)
+						G.jokers:set_ranks()
+					end
+					bubble:start_materialize({ G.C.BLUE })
+					return true
+				end }))
+				return {
+					message = localize('k_zero_assimilated_ex'),
+					colour = G.C.BLUE
+				}
+			end
+		end
+	end,
+}
+
+function zero_is_disliked(key)
+	return G.GAME and G.GAME.zero_disliked and G.GAME.zero_disliked[key] or false
+end
+
+local zero_disliked_add_to_pool = SMODS.add_to_pool
+function SMODS.add_to_pool(prototype_obj, args)
+	if prototype_obj.set == "Joker" and zero_is_disliked(prototype_obj.key) then return false end
+	return zero_disliked_add_to_pool(prototype_obj, args)
+end
+
+SMODS.Joker {
+	key = "people_i_dont_really_like",
+	atlas = "zero_jokers_2",
+	pos = { x = 9, y = 3 },
+	rarity = 2,
+	cost = 5,
+	unlocked = false,
+	unlock_condition = { type = 'c_jokers_sold', extra = 50 },
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { self.unlock_condition.extra, G.PROFILES[G.SETTINGS.profile].career_stats.c_jokers_sold or 0 } }
+	end,
+	blueprint_compat = true,
+	eternal_compat = true,
+	perishable_compat = true,
+	config = { extra = { chips_mod = 25 }, immutable = { shown = 5 } },
+	loc_vars = function(self, info_queue, card)
+		local names = G.GAME and G.GAME.zero_disliked_order or {}
+		local main_end
+		if #names > 0 then
+			local rows = {}
+			for i = #names, math.max(1, #names - card.ability.immutable.shown + 1), -1 do
+				local name = localize({ type = "name_text", set = "Joker", key = names[i] }):gsub("%b{}", "")
+				rows[#rows + 1] = { n = G.UIT.R, config = { align = "cm" }, nodes = {
+					{ n = G.UIT.T, config = { text = name, colour = G.C.UI.TEXT_INACTIVE, scale = 0.28 } }
+				} }
+			end
+			main_end = { { n = G.UIT.C, config = { align = "cm", padding = 0.02 }, nodes = rows } }
+		end
+		return { vars = { card.ability.extra.chips_mod, card.ability.extra.chips_mod * #names }, main_end = main_end }
+	end,
+	calculate = function(self, card, context)
+		if context.selling_card and not context.blueprint and context.card ~= card and context.card.ability.set == "Joker" then
+			local key = context.card.config.center.key
+			if not zero_is_disliked(key) then
+				G.GAME.zero_disliked = G.GAME.zero_disliked or {}
+				G.GAME.zero_disliked_order = G.GAME.zero_disliked_order or {}
+				G.GAME.zero_disliked[key] = true
+				table.insert(G.GAME.zero_disliked_order, key)
+				return {
+					message = localize('k_zero_disliked_ex'),
+					colour = G.C.CHIPS
+				}
+			end
+		end
+		if context.joker_main then
+			local count = #(G.GAME.zero_disliked_order or {})
+			if count > 0 then
+				return { chips = card.ability.extra.chips_mod * count }
+			end
+		end
+	end,
+	pronouns = "he_him"
+}
+
 --keep legendary and patron jokers last
 SMODS.Joker {
     key = "missingno",
@@ -5739,8 +7219,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = false,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	config = { extra = { copies = 128 } },
 	add_to_deck = function(self, card, from_debuff)
 		local to_duplicate = G.jokers.cards[6]
@@ -5768,8 +7248,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	config = { extra = { xchips = 4 } },
 	loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.xchips } }
@@ -5801,8 +7281,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.c_zero_air
     end,
@@ -5880,8 +7360,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	config = { extra = { repetitions = 2} },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.c_zero_water
@@ -5935,8 +7415,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.c_zero_cosmos
         return { vars = { colours = {G.C.SUITS.zero_Brights} } }
@@ -6010,8 +7490,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	config = { extra = { xmult = 1, xmult_mod = 0.5 } },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.c_zero_fire
@@ -6068,8 +7548,8 @@ SMODS.Joker {
     rarity = 4,
     blueprint_compat = true,
     cost = 20,
-	unlocked = true,
-	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = '', extra = '', hidden = true },
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.c_zero_earth
     end,
@@ -6400,14 +7880,7 @@ G.FUNCS.zero_ivan_scroll = function(e)
 			local area = CardArea(0, 0, G.CARD_W * 0.95, G.CARD_H * 0.95,
 				{ card_limit = 1, type = "title", highlight_limit = 0 })
 			G.zero_ivan_areas[#G.zero_ivan_areas + 1] = area
-			local sx, sy = src.T.x, src.T.y
-			src.T.x, src.T.y = 0, 0
-			local c = copy_card(src)
-			src.T.x, src.T.y = sx, sy
-			c.T.x, c.T.y = area.T.x, area.T.y
-			c.VT.x, c.VT.y = area.T.x, area.T.y
-			c.states.drag.can = false
-			area:emplace(c)
+			area:emplace(zero_display_copy(src, area))
 
 			local buttons = {}
 			if i > 1 then
@@ -6867,4 +8340,104 @@ SMODS.Joker {
 		end
 	end,
 	pronouns = "they_he"
+}
+
+
+SMODS.Sticker {
+	key = "dreaming",
+	hide_badge = true,
+	sets = { Joker = true },
+	rate = 0,
+	should_apply = false,
+	no_collection = true,
+	draw = function(self, card, layer) end,
+	apply = function(self, card, val)
+		card.ability[self.key] = val
+		card:set_cost()
+	end
+}
+
+function zero_wake_dreams()
+	local dreams = {}
+	for _, joker in ipairs(G.jokers.cards) do
+		if joker.ability.zero_dreaming and not joker.getting_sliced then
+			dreams[#dreams + 1] = joker
+		end
+	end
+	if #dreams > 0 then
+		SMODS.destroy_cards(dreams, true)
+	end
+end
+
+local zero_mod_calculate = SMODS.current_mod.calculate
+SMODS.current_mod.calculate = function(self, context)
+	if context.end_of_round and not context.individual and not context.repetition and G.jokers then
+		G.E_MANAGER:add_event(Event({
+			func = function()
+				zero_wake_dreams()
+				return true
+			end
+		}))
+	end
+	if zero_mod_calculate then
+		return zero_mod_calculate(self, context)
+	end
+end
+
+local function zero_dream_targets()
+	local targets = {}
+	for _, joker in ipairs(G.jokers.cards) do
+		local center = joker.config.center
+		if center.set == "Joker" and center.key ~= "j_zero_suzerann" and center.rarity ~= "zero_secret"
+			and not joker.ability.zero_dreaming and not joker.getting_sliced then
+			targets[#targets + 1] = joker
+		end
+	end
+	return targets
+end
+
+SMODS.Joker {
+	key = "suzerann",
+	atlas = "zero_patrons",
+	pos = { x = 3, y = 4 },
+	soul_pos = { x = 3, y = 5 },
+	rarity = "zero_patron",
+	blueprint_compat = true,
+	cost = 20,
+	unlocked = false,
+	loc_vars = function(self, info_queue, card)
+		info_queue[#info_queue + 1] = G.P_CENTERS.e_zero_dream
+	end,
+	calculate = function(self, card, context)
+		if context.press_play and #zero_dream_targets() > 0 then
+			G.E_MANAGER:add_event(Event({
+				func = function()
+					local targets = zero_dream_targets()
+					if #targets == 0 then return true end
+					local dream = copy_card(pseudorandom_element(targets, pseudoseed('zero_suzerann')), nil, nil, nil, true)
+					for _, sticker in ipairs({ 'eternal', 'perishable', 'rental' }) do
+						dream.ability[sticker] = nil
+					end
+					dream:set_edition('e_zero_dream', true, true)
+					dream:add_sticker('zero_dreaming', true)
+					dream:add_to_deck()
+					G.jokers:emplace(dream)
+					dream:start_materialize({ G.C.PATRON })
+					return true
+				end
+			}))
+			return {
+				message = localize('k_zero_dreaming'),
+				colour = G.C.PATRON
+			}
+		end
+	end,
+	check_for_unlock = function(self, args)
+		if args.type == 'win_challenge' and G.GAME.challenge == "c_zero_another_time_another_place" then
+			self.challenge_bypass = true
+			unlock_card(self)
+			discover_card(self)
+		end
+	end,
+	pronouns = "they_it"
 }

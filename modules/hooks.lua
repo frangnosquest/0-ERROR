@@ -193,6 +193,10 @@ function Card:set_cost()
     self.sell_cost = math.max(1, math.floor(self.cost / 2)) + (self.ability.extra_value or 0)
     self.sell_cost_label = self.facing == 'back' and '?' or self.sell_cost
   end
+  if self.ability and self.ability.zero_dreaming then
+    self.sell_cost = 0
+    self.sell_cost_label = 0
+  end
 end
 
 local zero_calculate_reroll_cost = calculate_reroll_cost
@@ -302,6 +306,8 @@ local zero_inflation_vanilla = {
   j_bootstraps = { extra = { mult = 'add' } },
   j_caino = { extra = 'add' },
   j_triboulet = { extra = 'x' },
+  j_zero_playjoke = { extra = { values = { 'add', 'add', 'x', 'add' } } },
+  j_zero_kill_this_man ={ extra = { low_dollars = 'add', high_dollars = 'add', killed = 'add' } },
   j_yorick = { extra = { xmult = 'add' } },
 }
 local zero_inflation_payoff_only = { j_raised_fist = true, j_supernova = true }
@@ -309,7 +315,7 @@ local zero_inflation_payoff_only = { j_raised_fist = true, j_supernova = true }
 local zero_inflation_skip_words = { 'odds', 'chance', 'denom', 'numer', 'round', 'size', 'count', 'every', 'remain',
   'discard', 'hand', 'req', 'limit', 'cap', 'min', 'max', 'slot', 'retrigger', 'repetition', 'level', 'threshold' }
 local function zero_inflation_guess(key, value)
-  if type(value) ~= 'number' then return end
+  if type(value) ~= 'number' or type(key) ~= 'string' then return end
   local k = key:lower()
   for _, word in ipairs(zero_inflation_skip_words) do
     if k:find(word) then return end
@@ -347,7 +353,9 @@ local function zero_inflation_spec(center)
         spec = { extra = 'add', consumeable = { extra = 'add' } }
       end
     elseif center.set == 'Joker' then
-      if center.mod then
+      if zero_inflation_vanilla[center.key] then
+        spec = zero_inflation_vanilla[center.key]
+      elseif center.mod then
         spec = center.config.extra == nil and nil or { extra = type(center.config.extra) == 'table' and zero_inflation_guess_table(center.config.extra) or nil }
         for k, v in pairs(center.config) do
           local kind = k ~= 'extra' and zero_inflation_guess(k, v)
@@ -996,4 +1004,12 @@ function Card:load(cardTable, other_card)
 		end
 	end
 	return ret
+end
+
+local zero_set_consumeable_usage = set_consumeable_usage
+function set_consumeable_usage(card)
+	zero_set_consumeable_usage(card)
+	if card.ability.consumeable and G.GAME.consumeable_usage_total then
+		check_for_unlock({ type = 'zero_consumable_used', card = card })
+	end
 end

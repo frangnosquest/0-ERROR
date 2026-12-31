@@ -166,6 +166,69 @@ SMODS.PokerHandPart{ -- Gem Flush (5OAK) Framework
     end
 }]]
 
+function Bejewelatro.f.update_gem_six()
+    local hands = G.GAME and G.GAME.hands
+    local six = hands and hands.zero_jewel_six
+    if not six then return end
+    local mult, chips = 0, 0
+    for key, hand in pairs(hands) do
+        if key ~= 'zero_jewel_six' and string.find(key, '^zero_jewel_') then
+            mult = mult + hand.mult
+            chips = chips + hand.chips
+        end
+    end
+    six.s_mult, six.s_chips = mult, chips
+    six.mult = mult + six.l_mult * (six.level - 1)
+    six.chips = chips + six.l_chips * (six.level - 1)
+end
+
+local level_up_hand_ref = level_up_hand
+function level_up_hand(...)
+    Bejewelatro.f.update_gem_six()
+    local ret = level_up_hand_ref(...)
+    Bejewelatro.f.update_gem_six()
+    return ret
+end
+
+local current_hands_ref = create_UIBox_current_hands
+function create_UIBox_current_hands(...)
+    Bejewelatro.f.update_gem_six()
+    return current_hands_ref(...)
+end
+
+SMODS.PokerHand {
+    key = 'jewel_six',
+    loc_txt = {
+        name = "Gem Six",
+        description = {
+            "6 cards of the same gem,",
+            "base Chips and Mult are the",
+            "sum of all other Gem hands",
+        }
+    },
+    mult = 30,
+    chips = 280,
+    l_mult = 4,
+    l_chips = 40,
+    example = {
+        { '', true, jewel = { zero_redjewel = true } },
+        { '', true, jewel = { zero_redjewel = true } },
+        { '', true, jewel = { zero_redjewel = true } },
+        { '', true, jewel = { zero_redjewel = true } },
+        { '', true, jewel = { zero_redjewel = true } },
+        { '', true, jewel = { zero_redjewel = true } }
+    },
+    order_offset = 100010,
+    visible = false,
+    no_collection = true,
+    evaluate = function(parts, hand)
+        if #hand >= 6 and next(SMODS.find_card('j_zero_darksphere')) then
+            Bejewelatro.f.update_gem_six()
+            return get_X_same_jewel(6, hand, true)
+        end
+    end,
+}
+
 SMODS.PokerHand { -- Gem Flush
     key = 'jewel_flush',
     loc_txt = {
@@ -395,7 +458,7 @@ SMODS.PokerHand:take_ownership ('Pair',{
             return parts._2
         else
             local ret, pair_count = get_X_same_jewel(2, hand, true)
-            if ret and #ret > 1 then
+            if ret and next(ret) then
                 return ret
             else
                 return parts._2
@@ -429,7 +492,7 @@ SMODS.PokerHand:take_ownership ('Three of a Kind',{
             return parts._3
         else
             local ret, pair_count = get_X_same_jewel(3, hand, true)
-            if ret and #ret > 1 then
+            if ret and next(ret) then
                 return ret
             else
                 return parts._3
@@ -456,7 +519,7 @@ SMODS.PokerHand:take_ownership ('Flush',{
             return parts._flush
         else
             local ret, pair_count = get_X_same_jewel(5, hand, true)
-            if ret and #ret > 1 then
+            if ret and next(ret) then
                 return ret
             else
                 return parts._flush
@@ -491,7 +554,7 @@ SMODS.PokerHand:take_ownership ('Four of a Kind',{
             return parts._4
         else
             local ret, pair_count = get_X_same_jewel(4, hand, true)
-            if ret and #ret > 1 then
+            if ret and next(ret) then
                 return ret
             else
                 return parts._4
@@ -522,7 +585,7 @@ SMODS.PokerHand:take_ownership ('Five of a Kind',{
             return parts._5
         else
             local ret, pair_count = get_X_same_jewel(5, hand, true)
-            if ret and #ret > 1 then
+            if ret and next(ret) then
                 return ret
             else
                 return parts._5
@@ -545,13 +608,14 @@ SMODS.PokerHand:take_ownership ('Five of a Kind',{
 })]]
 
 -- Flush Five
-SMODS.PokerHand:take_ownership ('Five of a Kind',{
+SMODS.PokerHand:take_ownership ('Flush Five',{
     evaluate = function(parts, hand)
         if not do_bejewelatro() then
             if not next(parts._5) or not next(parts._flush) then return {} end
             return { SMODS.merge_lists(parts._5, parts._flush) }
         else
-            if get_X_same_jewel(5, hand, true) then return get_X_same_jewel(5, hand, true) end
+            local ret = get_X_same_jewel(5, hand, true)
+            if ret and next(ret) then return ret end
             if not next(parts._5) or not next(parts._flush) then return {} end
             return { SMODS.merge_lists(parts._5, parts._flush) }
         end
@@ -560,7 +624,7 @@ SMODS.PokerHand:take_ownership ('Five of a Kind',{
 
 -- Spectrum (Spectrum Framework)
 if SMODS.PokerHands['spectrum_Spectrum'] then
-    SMODS.PokerHand:take_ownership ('Spectrum',{
+    SMODS.PokerHand:take_ownership ('spectrum_Spectrum',{
         evaluate = function(parts, hand)
             if not do_bejewelatro() then
                 return parts.spectrum_spectrum
@@ -573,12 +637,12 @@ end
 
 -- Spectrum (Paperback)
 if SMODS.PokerHands['paperback_Spectrum'] then
-    SMODS.PokerHand:take_ownership ('Spectrum',{
+    SMODS.PokerHand:take_ownership ('paperback_Spectrum',{
         evaluate = function(parts, hand)
             if not do_bejewelatro() then
                 return parts.paperback_spectrum
             else
-                return get_spectrum_jewels(hand) or parts.spectrum_spectrum
+                return get_spectrum_jewels(hand) or parts.paperback_spectrum
             end
         end
     }, false)

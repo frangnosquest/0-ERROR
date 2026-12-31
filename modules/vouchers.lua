@@ -66,11 +66,28 @@ SMODS.Booster:take_ownership_by_kind('Celestial', {
     true
 )
 
+local function zero_career_usage(set)
+	local total = 0
+	for key, usage in pairs(G.PROFILES[G.SETTINGS.profile].consumeable_usage or {}) do
+		local center = G.P_CENTERS[key]
+		if center and center.set == set then total = total + usage.count end
+	end
+	return total
+end
+
 SMODS.Voucher {
 	key = 'cataclysm',
 	atlas = 'zero_vouchers',
 	pos = { x = 1, y = 0 },
 	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = 'zero_consumable_used', extra = 15 },
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { self.unlock_condition.extra, zero_career_usage('Prestige') } }
+	end,
+	check_for_unlock = function(self, args)
+		return args.type == 'zero_consumable_used' and zero_career_usage('Prestige') >= self.unlock_condition.extra
+	end,
 	requires = {
 		'v_zero_homeworld'
 	},
@@ -103,6 +120,14 @@ SMODS.Voucher {
 		pack = false
 	},
 	discovered = true,
+	unlocked = false,
+	unlock_condition = { type = 'zero_consumable_used', extra = 25 },
+	locked_loc_vars = function(self, info_queue, card)
+		return { vars = { self.unlock_condition.extra, zero_career_usage('Cups') } }
+	end,
+	check_for_unlock = function(self, args)
+		return args.type == 'zero_consumable_used' and zero_career_usage('Cups') >= self.unlock_condition.extra
+	end,
 	requires = {
 		'v_zero_overturned'
 	},

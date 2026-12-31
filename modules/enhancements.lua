@@ -237,7 +237,8 @@ SMODS.Enhancement {
   in_pool = function(self)
     return false
   end,
-  no_collection = true
+  no_collection = true,
+  no_edeck = true
 }
 
 SMODS.Enhancement {
@@ -274,5 +275,6 @@ SMODS.Enhancement {
   in_pool = function(self)
     return false
   end,
-  no_collection = true
+  no_collection = true,
+  no_edeck = true
 }

@@ -14,6 +14,7 @@ SMODS.Atlas {
 
 SMODS.ConsumableType {
   key = "Prestige",
+  default = "c_zero_plasmid",
   primary_colour = HEX("4f6367"),
   secondary_colour = HEX("344245"),
   loc_txt = {

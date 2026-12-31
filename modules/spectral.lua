@@ -5,6 +5,22 @@ SMODS.Atlas {
   path = "zero_spectral.png"
 }
 
+local function zero_turn(x, y, angle)
+	return x * math.cos(angle) - y * math.sin(angle), x * math.sin(angle) + y * math.cos(angle)
+end
+
+local function zero_draw_turning_soul(card, scale_mod, rest, swing, pivot_x, pivot_y)
+	local sprite = card.children.floating_sprite
+	if not sprite then return end
+	local unit = card.VT.w / 71
+	local rest_x, rest_y = zero_turn(pivot_x, pivot_y, rest)
+	local x, y = zero_turn(pivot_x, pivot_y, rest + swing)
+	local dx, dy = (rest_x - x) * unit, (rest_y - y) * unit
+	local float = 0.1 + 0.03 * math.sin(1.8 * G.TIMERS.REAL)
+	sprite:draw_shader('dissolve', 0, nil, nil, card.children.center, scale_mod, rest + swing, dx, dy + float, nil, 0.6)
+	sprite:draw_shader('dissolve', nil, nil, nil, card.children.center, scale_mod, rest + swing, dx, dy)
+end
+
 local bit = require("bit")
 
 local zero_card_masks_ref = {}
@@ -183,7 +199,7 @@ local function zero_get_procedural_fallback(cards, modifier)
     elseif cost >= 3 then rarity = 2 end
     local pool = {}
     for _, j in ipairs(G.P_CENTER_POOLS.Joker) do
-        if j.unlocked and zero_rarity_weight(j.rarity) == rarity then
+        if (j.unlocked or j.rarity == 4) and zero_rarity_weight(j.rarity) == rarity then
             table.insert(pool, j.key)
         end
     end
@@ -232,7 +248,9 @@ SMODS.Consumable {
     soul_rate = 0.024,
     atlas = 'zero_spectral',
     pos = { x = 1, y = 0 },
-    soul_pos = { x = 1, y = 1 },
+    soul_pos = { x = 1, y = 1, draw = function(card, scale_mod, rotate_mod)
+        zero_draw_turning_soul(card, scale_mod, 0, 0.5 * G.TIMERS.REAL, 0, -1)
+    end },
     cost = 4,
     loc_vars = function(self, info_queue, card)
         return { vars = { G.hand and G.hand.highlighted and zero_craft(G.hand.highlighted, G.GAME.zero_recipes) and localize({type = "name_text", set = "Joker", key = zero_craft(G.hand.highlighted, G.GAME.zero_recipes)}) or "nothing" } }
@@ -273,3 +291,54 @@ function update_philosopherstone_atlas(self, new_atlas, new_pos)
     self.children.front.atlas.name = new_atlas and (new_atlas.key or new_atlas.name) or 'Joker'
     self.children.front:reset()
 end
+
+function zero_spirits_pool()
+	local pool = {}
+	for _, v in ipairs(G.P_CENTER_POOLS.Joker) do
+		if v.rarity == "zero_patron" and v.unlocked and not (G.GAME.banned_keys and G.GAME.banned_keys[v.key])
+			and not zero_is_disliked(v.key)
+			and not (next(SMODS.find_card(v.key, true)) and not SMODS.showman(v.key)) then
+			pool[#pool + 1] = v.key
+		end
+	end
+	return pool
+end
+
+SMODS.Consumable {
+	key = "spirits",
+	set = "Spectral",
+	atlas = "zero_spectral",
+	pos = { x = 2, y = 0 },
+	soul_pos = { x = 2, y = 1, draw = function(card, scale_mod, rotate_mod)
+		zero_draw_turning_soul(card, scale_mod, -0.37, 0.2 * math.sin(1.6 * G.TIMERS.REAL), -11.5, 25.5)
+	end },
+	hidden = true,
+	soul_set = "Cups",
+	soul_rate = 0.003,
+	cost = 4,
+	unlocked = false,
+	check_for_unlock = function(self, args)
+		return zero_patron_challenge_beaten(args)
+	end,
+	in_pool = function(self, args)
+		return self.unlocked and #zero_spirits_pool() > 0
+	end,
+	can_use = function(self, card)
+		return G.jokers and #G.jokers.cards < G.jokers.config.card_limit and #zero_spirits_pool() > 0
+	end,
+	use = function(self, card, area, copier)
+		local key = pseudorandom_element(zero_spirits_pool(), "zero_spirits")
+		if not key then return end
+		G.E_MANAGER:add_event(Event({
+			trigger = "after",
+			delay = 0.4,
+			func = function()
+				play_sound("timpani")
+				SMODS.add_card({ set = "Joker", key = key })
+				card:juice_up(0.3, 0.5)
+				return true
+			end
+		}))
+		delay(0.6)
+	end,
+}

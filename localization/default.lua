@@ -2,6 +2,11 @@ local loc_stuff = {
   descriptions = {
     Back = {
 	  b_zero_sparkling = {
+        unlock = {
+            "Win a run with",
+            "{V:1}Brights{} in",
+            "your deck",
+        },
         name = "Sparkling Deck",
         text = {
             "Start run with only a",
@@ -24,11 +29,15 @@ local loc_stuff = {
             "a {C:patron}Patron Joker"
         },
 		unlock = {
-            "{C:attention}Unlock{} a",
-            "{C:patron}Patron Joker",
+            "Beat a {C:patron}Patron",
+            "challenge",
         }
       },
       b_zero_bejeweled = {
+        unlock = {
+            "Use a {C:attention}0 ERROR",
+            "{C:legendary,E:1}Legendary{} consumable",
+        },
         name = "Bejeweled Deck",
         text = {
           "Make poker hands",
@@ -38,6 +47,10 @@ local loc_stuff = {
         }
       },
       b_zero_blue_bejeweled = {
+        unlock = {
+            "Use a {C:attention}0 ERROR",
+            "{C:legendary,E:1}Legendary{} consumable",
+        },
         name = "Blue Bejeweled Deck",
         text = {
           "Make poker hands",
@@ -135,6 +148,14 @@ local loc_stuff = {
         text = {
 			"Rarer {C:attention}Jokers",
 			"appear more often"
+        }
+      },
+	  e_zero_dream = {
+        name = "Dream",
+        text = {
+			"{C:dark_edition}+#1#{} Joker slot,",
+			"vanishes at end of round,",
+			"cannot be sold for {C:money}money"
         }
       },
 	},
@@ -364,6 +385,18 @@ local loc_stuff = {
 				"{C:legendary,E:1}perfect card"
             },
         },
+        c_zero_spirits = {
+            name = "Spirits",
+            text = {
+                "Creates a",
+                "{C:patron}Patron{} Joker",
+                "{C:inactive}(Must have room)",
+            },
+            unlock = {
+                "Beat a {C:patron}Patron",
+                "challenge",
+            },
+        },
         c_zero_moonstone = {
             name = "Moonstone",
             text = {
@@ -382,6 +415,10 @@ local loc_stuff = {
     },
     Joker = {
       j_zero_mad = {
+        unlock = {
+            "Defeat a {C:attention}Boss Blind",
+            "on your {C:attention}final hand",
+        },
         name = "Mutual Assured Destruction",
         text = {
           {
@@ -434,6 +471,11 @@ local loc_stuff = {
         },
       },
       j_zero_elite_inferno = {
+        unlock = {
+            "In one hand,",
+            "earn at least",
+            "{C:attention}1,000,000{} Chips",
+        },
         name = "Elite Inferno",
         text = {
           {
@@ -449,7 +491,7 @@ local loc_stuff = {
         text = {
           {
             "Once per ante, {C:dark_edition,E:1}use{} this Joker",
-            "to reduce the {C:attention}blind",
+            "to reduce the {C:attention}Blind",
             "requirement by three quarters"
           }
         },
@@ -465,6 +507,11 @@ local loc_stuff = {
         },
       },
       j_zero_brilliance = {
+        unlock = {
+            "Have at least {C:attention}5 Gold",
+            "and {C:attention}5 Steel Cards",
+            "in your deck",
+        },
         name = "Brilliance",
         text = {
           {
@@ -476,6 +523,11 @@ local loc_stuff = {
         },
       },
       j_zero_dragonsthorn = {
+        unlock = {
+            "Have at least {C:attention}5",
+            "{C:attention}Sunsteel Cards{} in",
+            "your deck",
+        },
         name = "Dragonsthorn",
         text = {
           {
@@ -584,6 +636,11 @@ local loc_stuff = {
         },
       },
 	  j_zero_queen_sigma = {
+        unlock = {
+            "Discover {C:attention}#1#",
+            "base-game {C:attention}Jokers",
+            "{C:inactive}(#2#)",
+        },
         name = "Queen Sigma!",
         text = {
 			{
@@ -596,6 +653,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_he_has_a_gun = {
+        unlock = {
+            "PLAY A HAND WITH",
+            "FIVE {C:attention}7S",
+        },
         name = "HE HAS A GUN",
         text = {
 			{
@@ -649,6 +710,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_valdi = {
+        unlock = {
+            "Use {C:attention}5 {X:prestige,C:white}Prestige{} cards",
+            "in one run",
+        },
         name = "Valdi",
         text = {
 			{
@@ -706,6 +771,11 @@ local loc_stuff = {
         },
       },
 	  j_zero_receipt = {
+        unlock = {
+            "Spend a total of",
+            "{C:money}$#1#{} at the shop",
+            "{C:inactive}($#2#)",
+        },
         name = "Receipt",
         text = {
 			{
@@ -837,6 +907,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_viscount = {
+        unlock = {
+            "Use {C:attention}10 {C:cups}Cups{} cards",
+            "in one run",
+        },
         name = "Viscount",
         text = {
 			{
@@ -847,6 +921,11 @@ local loc_stuff = {
         },
       },
 	  j_zero_qrcode = {
+        unlock = {
+            "Discover {C:attention}#1#",
+            "{C:attention}0 ERROR{} Jokers",
+            "{C:inactive}(#2#)",
+        },
         name = "QR Code",
         text = {
             "{C:chips}+#1#{} Chips for each",
@@ -855,6 +934,11 @@ local loc_stuff = {
         },
       },
 	  j_zero_cups_prince = {
+        unlock = {
+            "Play five {C:attention}face{} cards",
+            "of the {C:attention}same rank",
+            "in one hand",
+        },
         name = "Prince of Cups",
         text = {
             "Create a {C:cups}Cups{} card if",
@@ -1029,6 +1113,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_sharps_bin = {
+        unlock = {
+            "Shatter {C:attention}2 Glass Cards",
+            "at the same time",
+        },
         name = "Sharps Bin",
         text = {
             "This Joker gains {X:mult,C:white} X#1# {} Mult",
@@ -1065,6 +1153,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_missingno = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = "{f:zero_pokemon}MissingNo.",
         text = {
 			"{f:zero_pixeldingbats}OVCH{f:zero_pokemon}ヂャグ{f:zero_pixeldingbats}QEHEDS",
@@ -1074,6 +1165,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_evil_notmario = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = "EVIL notmario??????????",
         text = {
 			"Scored cards give {C:white,X:chips}X#1#{} Chips",
@@ -1124,6 +1218,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_time_walk = {
+        unlock = {
+            "Reach Ante",
+            "level {C:attention}10",
+        },
         name = "Time Walk",
         text = {
 			"{C:attention}Ante{} can't change, {C:red,E:2}destroyed",
@@ -1175,6 +1273,158 @@ local loc_stuff = {
 			"all {C:attention}Jokers{} give {C:white,X:chips}X#1#{} Chips,",
 			"{E:2,C:red}self destructs{} in {C:attention}#2#{} rounds",
 			"{C:inactive}(#3#ctive!)"
+        }
+      },
+	  j_zero_rainbow_generator = {
+        name = "Rainbow Generator",
+        text = {
+			"{C:dark_edition,E:1}Use{} this Joker to create",
+			"a {C:attention}Joker{}, a {C:attention}consumable{} and a",
+			"playing card of {C:attention}each suit",
+			"{E:2,C:red}self destructs"
+        }
+      },
+	  j_zero_target_change = {
+        name = "Target Change",
+        text = {
+			"Once per round, {C:dark_edition,E:1}use{}",
+			"during {C:attention}Blind selection{} to",
+			"reroll the {C:attention}Boss Blind{}"
+        }
+      },
+	  j_zero_final_strikes = {
+        name = "Final Strikes",
+        text = {
+			"Once per round, {C:dark_edition,E:1}use{} this ",
+			"Joker to give the other,",
+			"rightmost {C:attention}Joker{} {C:red}Gambit"
+        }
+      },
+	  j_zero_hide = {
+        name = "Hide",
+        text = {
+			"Once per round, {C:dark_edition,E:1}use{} this Joker",
+			"to make the {C:attention}Joker{} to the left",
+			"{C:spectral}disappear{} until next {C:attention}Ante{}"
+        }
+      },
+	  j_zero_weaken = {
+        name = "Weaken",
+        text = {
+			"Once every {C:attention}#1#{} rounds, {C:dark_edition,E:1}use this",
+			"Joker to reduce current {C:attention}Blind{}",
+			"requirement by {C:attention}20%{} and the next",
+			"{C:attention}Showdown Boss Blind{}'s by {C:attention}10%",
+			"{C:inactive}(#2#)",
+        }
+      },
+	  j_zero_poison_arrow = {
+        name = "Poison Arrow",
+        text = {
+			"Once per Ante, {C:dark_edition,E:1}Use{} this Joker to",
+			"make each {C:attention}played{} or {C:attention}discarded{} card",
+			"reduce the {C:attention}Blind{} requirement by",
+			"{C:attention}#1#%{} for the rest of the round",
+        }
+      },
+	  j_zero_match_delay = {
+        name = "Match Delay",
+        text = {
+			"{C:dark_edition,E:1}Use{} this Joker after reaching",
+			"a score total of {C:attention}#1#{} while",
+			"owning it for {C:attention}-1{} Ante",
+			"{E:2,C:red}self destructs",
+			"{C:inactive}(Currently {C:attention}#2#{C:inactive}/#1#)"
+        }
+      },
+	  j_zero_mutate = {
+        name = "Mutate",
+        text = {
+			"Once every #1# rounds, {C:dark_edition,E:1}use{} this Joker to",
+			"{C:attention}Mutate{} the other rightmost {C:attention}Joker{},",
+			"repeat for each {C:attention}Mutation{} it has",
+			"{C:inactive}(#2#)"
+        }
+      },
+	  j_zero_permafreeze = {
+        name = "Permafreeze",
+        text = {
+			"{C:dark_edition,E:1}Use{} this Joker to prevent",
+			"{C:blue}Hands{} and {C:red}Discards{} decreasing",
+			"for the rest of the round",
+			"{E:2,C:red}self destructs"
+        }
+      },
+	  j_zero_antepiece = {
+        name = "Antepiece",
+        text = {
+			"{C:mult}+#1#{} Mult",
+			"Gains {C:mult}+#2#{} Mult per hand played",
+			"Becomes {C:attention}Setpiece{} at {C:mult}+#3#{} Mult",
+        }
+      },
+	  j_zero_crystal_die = {
+        name = "Crystal Die",
+        text = {
+			"Multiplies all {C:attention}listed{} {C:green}probabilities",
+			"by {C:chips}Chips{} and divides them by {C:mult}Mult{}, uses",
+			"stats of latest {C:attention}hand{} outside of scoring",
+        }
+      },
+	  j_zero_star_colored_sky = {
+        unlock = {
+            "Have at least {C:attention}5",
+            "{C:attention}Brights{} in",
+            "your deck",
+        },
+        name = "Star-Colored Sky",
+        text = {
+			"Adjacent scored cards of a {C:attention}light{}",
+			"and a {C:attention}dark{} suit merge into a",
+			"{V:1}Bright{} suit card after scoring"
+        }
+      },
+	  j_zero_bubble = {
+        name = "Bubble",
+        text = {
+			"{C:mult}+#1#{} Mult for each {C:attention}Bubble{}",
+			"At end of round, {C:attention}assimilates{}",
+			"the Joker to the right",
+			"{C:inactive}(Never assimilates cats)",
+			"{C:inactive}(Currently {C:mult}+#2#{C:inactive} Mult)"
+        }
+      },
+	  j_zero_bubble_awakened = {
+        name = { "BUBBLE", "{s:0.5}Patient 0" },
+        text = {
+			"{X:dark_edition,C:white}^1{} Mult, {X:dark_edition,C:white}+^#3#{} for each {C:attention}Bubble{}",
+			"At end of round, {C:attention}assimilates{}",
+			"the Joker to the right into",
+			"an {C:red}awakened{} Bubble, or {C:red}awakens{}",
+			"it if it is a Bubble",
+			"{C:inactive}(Never assimilates cats)",
+			"{C:inactive}(Currently {X:dark_edition,C:white}^#4#{C:inactive} Mult)"
+        }
+      },
+	  j_zero_people_i_dont_really_like = {
+        unlock = {
+            "Sell {C:attention}#1#{} Jokers",
+            "{C:inactive}(#2#)",
+        },
+        name = "PEOPLE I DON'T REALLY LIKE",
+        text = {
+			"Sold Jokers are added to {C:attention}the list{}",
+			"and {C:red}never appear again{} this run",
+			"{C:chips}+#1#{} Chips for each name on {C:attention}the list{}",
+			"{C:inactive}(Currently {C:chips}+#2#{C:inactive} Chips)"
+        }
+      },
+	  j_zero_setpiece = {
+        name = "Setpiece",
+        text = {
+			"{X:mult,C:white}X#1#{} Mult",
+			"{C:green}#2# in #3#{} chance to destroy a random",
+			"adjacent Joker after each hand",
         }
       },
     j_zero_gemjimbo = {
@@ -1397,6 +1647,26 @@ local loc_stuff = {
             "{C:attention}Gems{} is scored",
         },
       },
+    j_zero_virtualunreality = {
+        name = "Virtual Unreality",
+        text = {
+            "Falling {C:red}Red Gems{} have a",
+            "{C:green}#1# in #2#{} chance to be",
+            "{C:attention}Collected{} on their own",
+        },
+      },
+    --[[
+    j_zero_wip_combo = {
+        name = "WIP Combo Joker",
+        text = {
+            "{C:attention}Chain reactions{} started by",
+            "{C:attention}Collecting{} a Gem give this",
+            "Joker {C:mult}+#1#{} Mult, {C:attention}doubled{} for",
+            "each further match in the chain",
+            "{C:inactive}(Currently {C:mult}+#2#{C:inactive} Mult)",
+        },
+      },
+    ]]
 	  j_zero_rewards_card = {
         name = "Joker Rewards Card",
         text = {
@@ -1431,6 +1701,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_mana_tank = {
+        unlock = {
+            "Have {C:attention}3{} usable",
+            "{C:attention}Jokers{} at once",
+        },
         name = "Mana Tank",
         text = {
             "Once per ante, {C:dark_edition,E:1}use{} this",
@@ -1479,6 +1753,9 @@ local loc_stuff = {
         }
       },
 	  j_zero_wall = {
+        unlock = {
+            "Defeat {C:attention}The Wall",
+        },
         name = "The Wall",
         text = {
 			"{C:attention}+#1#{} consumable slot,",
@@ -1537,6 +1814,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_marvin = {
+        unlock = {
+            "Discard five {C:attention}9s",
+            "at the same time",
+        },
         name = "Marvin",
         text = {
 			"Earn {C:money}$#1#{} for each",
@@ -1551,6 +1832,11 @@ local loc_stuff = {
         },
       },
 	  j_zero_sylva = {
+        unlock = {
+            "Have at least {C:attention}8",
+            "{C:attention}Gold Cards{} in",
+            "your deck",
+        },
         name = "Sylva",
         text = {
 			"{C:attention}Gold{} cards held in hand",
@@ -1601,6 +1887,10 @@ local loc_stuff = {
         },
       },
 	  j_zero_hidden_anathema = {
+        unlock = {
+            "Have {C:attention}3 Food",
+            "{C:attention}Jokers{} at once",
+        },
         name = "Hidden Anathema",
         text = {
 			"Gains {X:mult,C:white}X#1#{} Mult every time any",
@@ -1635,6 +1925,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_vonllery = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = {"Zhorie von Llery",
 				"{s:0.5}Sage of Resilience"},
         text = {
@@ -1644,6 +1937,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_hartwell = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = {"Anise Hartwell",
 				"{s:0.5}Sage of Reliance"},
         text = {
@@ -1653,6 +1949,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_eigengrau = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = {"Milquetoast Eigengrau",
 				"{s:0.5}Sage of Gratification"},
         text = {
@@ -1664,6 +1963,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_lovejoy = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = {"Phil Lovejoy",
 				"{s:0.5}Sage of Empathy"},
         text = {
@@ -1674,6 +1976,9 @@ local loc_stuff = {
         },
       },
 	  j_zero_skye = {
+        unlock = {
+            "{E:1,s:1.3}?????",
+        },
         name = {"Cottle Skye",
 				"{s:0.5}Sage of Wanderlust"},
         text = {
@@ -1816,6 +2121,21 @@ local loc_stuff = {
             "challenge"
         }
       },
+	  j_zero_suzerann = {
+        name = {"Suzerann, the Dream World",
+				"{s:0.5}Plane of Dreams"},
+        text = {
+			"When a {C:blue}hand{} is played, creates a",
+			"{C:patron}Dream{} of another random",
+			"{C:attention}Joker{} you own before scoring,",
+			"{C:patron}Dreams{} vanish at end of round"
+        },
+		unlock = {
+            "Beat the",
+            "{C:attention}In Another Time, Another Place",
+            "challenge"
+        }
+      },
 	  j_zero_tachtyk = {
         name = {"Tachtyk, the Juggernaut",
 				"{s:0.5}Commander of Wrath"},
@@ -1923,6 +2243,18 @@ local loc_stuff = {
 		unlock = {
             "Trigger {C:attention}Vocal Synth",
 			"Jokers {C:attention}100{} times"
+        }
+      },
+	  j_zero_darksphere = {
+        name = "DarkSphere",
+        text = {
+			"{C:attention}+#1#{} hand size,",
+			"{C:attention}+#2#{} card selection limit,",
+			"you can play {C:attention}Gem Six{}"
+        },
+		unlock = {
+            "Match {C:attention}6 Gems{}",
+			"in a row"
         }
       },
 	  j_zero_emotional_support = {
@@ -2400,7 +2732,12 @@ local loc_stuff = {
 			"{X:prestige,C:white}Prestige{} cards reduce",
 			"all active {C:dark_edition}Cooldowns",
 			"by {C:attention}1{} when used",
-        }
+        },
+		unlock = {
+			"Use a total of {C:attention}#1#",
+			"{X:prestige,C:white}Prestige{} cards",
+			"{C:inactive}(#2#)",
+		}
 	  },
 	  v_zero_better_dead_than_red = {
 		name = {"Better Dead",
@@ -2426,7 +2763,12 @@ local loc_stuff = {
 			"with {C:attention}double{} the required",
 			"score or more contain an",
 			"extra {C:cups}Cups Pack"
-        }
+        },
+		unlock = {
+			"Use a total of {C:attention}#1#",
+			"{C:cups}Cups{} cards",
+			"{C:inactive}(#2#)",
+		}
 	  },
 	  v_zero_wine_cellar = {
 		name = "Wine Cellar",
@@ -2496,6 +2838,34 @@ local loc_stuff = {
           "Choose {C:attention}#1#{} of up to",
           "{C:attention}#2#{C:cups} Cups{} cards to",
 		  "be used immediately"
+        }
+      },
+	  p_zero_fcg_normal_1 = {
+        name = "FCG Pack",
+        text = {
+          "Choose {C:attention}#1#{} of up to",
+          "{C:attention}#2#{} {C:dark_edition}FCG{} Joker cards",
+        }
+      },
+	  p_zero_fcg_normal_2 = {
+        name = "FCG Pack",
+        text = {
+          "Choose {C:attention}#1#{} of up to",
+          "{C:attention}#2#{} {C:dark_edition}FCG{} Joker cards",
+        }
+      },
+	  p_zero_fcg_jumbo_1 = {
+        name = "Jumbo FCG Pack",
+        text = {
+          "Choose {C:attention}#1#{} of up to",
+          "{C:attention}#2#{} {C:dark_edition}FCG{} Joker cards",
+        }
+      },
+	  p_zero_fcg_mega_1 = {
+        name = "Mega FCG Pack",
+        text = {
+          "Choose {C:attention}#1#{} of up to",
+          "{C:attention}#2#{} {C:dark_edition}FCG{} Joker cards",
         }
       },
 	  p_zero_elemental_normal_1 = {
@@ -2570,6 +2940,25 @@ local loc_stuff = {
           "When used, increases",
           "all future {X:prestige,C:white}#1#{}'s",
           "strength by {C:attention}#2#"
+        }
+      },
+      zero_gem_six_explainer = {
+        name = "Gem Six",
+        text = {
+          "{C:attention}6{} cards of the same {C:attention}Gem{},",
+          "base {C:chips}Chips{} and {C:mult}Mult{} are the",
+          "sum of all other {C:attention}Gem{} hands",
+          "{C:inactive}(Currently {C:chips}#1#{C:inactive} X {C:mult}#2#{C:inactive})",
+        }
+      },
+      zero_collect_explainer = {
+        name = "Collect",
+        text = {
+          "Draw a card with this {C:attention}Gem{}, or",
+          "if there are none in deck, add it to",
+          "a {C:attention}Gemless{} card in hand instead",
+          "{C:inactive}(Gems moved to form a match",
+          "{C:inactive}are automatically Collected)",
         }
       },
       scaler_explainer_raregems = {
@@ -2858,6 +3247,14 @@ local loc_stuff = {
 			"{E:2,C:red}end the run{} when scored",
 		},
 	  },
+	  zero_gambit = {
+		name = "Gambit",
+		text = {
+			"{X:mult,C:white}X#1#{} Mult, {C:green}#2# in #3#{} chance",
+			"to be {E:2,C:red}destroyed{} at end of round",
+			"{C:inactive}(Cumulative: {X:mult,C:white}+X1{C:inactive} Mult and {C:green}+1{C:inactive} chance)",
+		},
+	  },
 	  zero_ninezero_marvin = {
 			name = "Synergy!",
 			text = {
@@ -2897,6 +3294,7 @@ local loc_stuff = {
       k_zero_conlasse_payout = "Conlasse",
       k_zero_seduced_ex = "Seduced!",
       k_zero_unleashed_ex = "Unleashed!",
+      k_zero_dreaming = "Dreaming...",
       k_zero_sin_wrath = "Wrath",
       k_zero_sin_greed = "Greed",
       k_zero_sin_gluttony = "Gluttony",
@@ -2911,18 +3309,23 @@ local loc_stuff = {
       k_prestige_pack = "Prestige Pack",
 	  b_cups = "Cups",
       k_cups_pack = "Cups Pack",
+	  k_zero_fcg_pack = "FCG Pack",
 	  b_elemental = "Elemental",
 	  k_elemental_base = "Basic Element",
 	  k_elemental_mix = "Greater Element",
 	  k_elemental_chaotic = "Chaotic Element",
       k_elemental_pack = "Element Pack",
     k_zero_raregem_pack = "Rare Gems Pack",
+    k_zero_collected_ex = "Collected!",
       k_plus_prestige = "+1 Prestige",
 	  k_plus_cups = "+1 Cups",
 	  k_plus_elemental = "+1 Element",
 	  k_plus_consumeable = "+1 Consumable",
 	  k_plus_suit_yourself = "+1 Suit Yourself",
 	  k_zero_bang = "BANG!",
+	  k_zero_struck = "Struck!",
+	  k_zero_finished = "Finished!",
+	  k_zero_hidden = "Hidden!",
 	  k_zero_click = "*click*",
 	  k_zero_loaded = "Loaded!",
 	  k_plus_sunsteel_pow = "+Sunsteel Power",
@@ -2930,6 +3333,15 @@ local loc_stuff = {
       k_charged_ex = "Charged!",
 	  k_pop_ex = "Pop!",
 	  k_mutated_ex = "Mutated!",
+	  k_zero_destroyed_ex = "Destroyed!",
+	  k_zero_merged_ex = "Merged!",
+	  k_zero_assimilated_ex = "Assimilated!",
+	  k_zero_disliked_ex = "Don't like 'em!",
+	  k_zero_awakened_ex = "Awakened!",
+	  k_zero_crystal_die_currently = "(Currently ",
+	  k_zero_crystal_die_and = " and ",
+	  k_zero_crystal_die_close = ")",
+	  k_zero_not_a_bug = "no, not a bug",
 	  k_new_effect_ex = "New Effect!",
 	  k_lose_effect_ex = "Lost Effect!",
 	  k_lose_effect_ex = "Lost Effect!",
@@ -2992,8 +3404,10 @@ local loc_stuff = {
 	  zero_sc_hint_ = "The password\nis found where\nAncient Magic\nmeets its end",
 	  zero_sc_hint_channeler = "Unleash powerful\ndesires upon\nthis world",
 	  zero_sc_hint_no_default_voice = "Take a moment\nto heed\ntheir songs",
+	  zero_sc_hint_darksphere = "Let the Gems\nfall where\nthey may",
     },
 	v_dictionary = {
+	  a_zero_emult = "^#1# Mult",
 	  zero_absorbed_title = "Destroyed Jokers (#1#)",
 	  zero_score_to_beat = "Score to beat: #1#",
 	  zero_desire_of_the_round = "#1# are desired",
@@ -3023,7 +3437,10 @@ local loc_stuff = {
 	  ch_c_zero_world_revolving = {"Hands only score if they beat", "your {C:attention}best hand{} score of the run"},
 	  ch_c_zero_drowsy = {"Hands played after the first each round", "{E:2,C:red}permanently{} increase {C:attention}all Blind{} sizes by {C:red}5%"},
 	  ch_c_zero_forgotten = {"At the start of {C:attention}shop{}, {C:attention}Jokers{} that did", "not trigger are {C:red}forgotten"},
-	  ch_c_zero_russian_roulette = {"After scoring, every {C:attention}played{} card", "gains {C:red}Russian Roulette"}
+	  ch_c_zero_russian_roulette = {"After scoring, every {C:attention}played{} card", "gains {C:red}Russian Roulette"},
+	  ch_c_zero_unlimited_jokers = {"{C:attention}Unlimited{} Joker slots"},
+	  ch_c_zero_scramble = {"When a hand is played, all {C:attention}Jokers{} scramble into", "random ones of the same {C:attention}rarity{} before scoring"},
+	  ch_c_zero_scramble_growth = {"Scrambled Jokers carry over scaled {C:chips}Chips{}, {C:mult}Mult{},", "{X:mult,C:white}XMult{} and {C:money}${} to Jokers that use them"}
 	},
 	suits_singular = {
 	  zero_Brights = "Bright",
@@ -3045,11 +3462,14 @@ local loc_stuff = {
 		c_zero_world_revolving = "The World Revolving",
 		c_zero_love_me_forever = "Love Me Forever",
 		c_zero_50000_shades_of_grey = "Fifty Thousand Shades of Grey",
+		c_zero_another_time_another_place = "In Another Time, Another Place",
 	},
 	labels = {
 		zero_gala = "Gala",
 		zero_russian_roulette = "Russian Roulette",
 		zero_desired = "Desired",
+		zero_dream = "Dream",
+		zero_gambit = "Gambit",
 		zero_occult = "Occult",
     zero_redjewel = 'Red Gem',
     zero_orangejewel = 'Orange Gem',
@@ -3060,6 +3480,7 @@ local loc_stuff = {
     zero_whitejewel = 'White Gem',
 	},
   poker_hands = {
+      zero_jewel_six = "Gem Six",
       zero_jewel_flush = "Gem Flush",
       zero_jewel_four = "Gem Four",
       zero_jewel_house = "Gem House",

@@ -20,13 +20,17 @@ SMODS.Back {
     pos = { x = 4, y = 0 },
     atlas = 'zero_decks',
     config = { hand_size = -3, discards = 3, win_ante_mod = -2 },
+    unlocked = false,
+    check_for_unlock = function(self, args)
+        return args.type == 'zero_consumable_used' and zero_is_legendary_consumable(args.card)
+    end,
     loc_vars = function(self, info_queue, back)
         return { vars = { self.config.hand_size, self.config.discards, self.config.win_ante_mod + 8} }
     end,
     apply = function(self, back)
         G.GAME.win_ante = (G.GAME.win_ante or 8) + self.config.win_ante_mod 
         for k,v in pairs(G.GAME.hands) do
-            if string.find(k, 'jewel') then -- shows jewel hands
+            if string.find(k, 'jewel') and k ~= 'zero_jewel_six' then -- shows jewel hands
                 v.visible = true
             end
             if hidden_hands[k] then
@@ -43,13 +47,17 @@ SMODS.Back {
     pos = { x = 0, y = 1 },
     atlas = 'zero_decks',
     config = { hand_size = -3, win_ante_mod = -2, stone_chips = 10 },
+    unlocked = false,
+    check_for_unlock = function(self, args)
+        return args.type == 'zero_consumable_used' and zero_is_legendary_consumable(args.card)
+    end,
     loc_vars = function(self, info_queue, back)
         return { vars = { self.config.hand_size, self.config.win_ante_mod + 8, self.config.stone_chips } }
     end,
     apply = function(self, back)
         G.GAME.win_ante = (G.GAME.win_ante or 8) + self.config.win_ante_mod 
         for k,v in pairs(G.GAME.hands) do
-            if string.find(k, 'jewel') or string.find(k, "High Card") then -- shows jewel hands
+            if (string.find(k, 'jewel') and k ~= 'zero_jewel_six') or string.find(k, "High Card") then -- shows jewel hands
                 v.visible = true
             else
                 v.visible = false

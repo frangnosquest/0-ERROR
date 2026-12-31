@@ -7,6 +7,7 @@ SMODS.Atlas {
 
 SMODS.ConsumableType {
   key = "Elemental",
+  default = "c_zero_fire",
   primary_colour = HEX("E4BE7D"),
   secondary_colour = HEX("D16F3E"),
   loc_txt = {
@@ -722,34 +723,41 @@ SMODS.Consumable{
     end
 }
 
+local function zero_geyser_value()
+	local value = 0
+	for _, v in ipairs(G.hand.highlighted) do
+		value = value + v:get_chip_bonus()
+	end
+	return value
+end
+
+local function zero_geyser_result(value)
+	local pool = G.P_CENTER_POOLS.Consumeables
+	return pool[math.floor(value) % #pool + 1]
+end
+
 SMODS.Consumable{
     set = 'Elemental',
 	atlas = 'zero_elemental',
     key = 'geyser',
 	pos = { x = 2, y = 1 },
 	loc_vars = function(self, info_queue, card)
-		local value
+		local value, result
 		if G.hand and #G.hand.highlighted > 0 then
-			value = 0
-			for k, v in pairs(G.hand.highlighted) do
-				value = value + v.base.nominal + v.ability.perma_bonus or 0
-			end
-			info_queue[#info_queue + 1] = G.P_CENTERS[G.P_CENTER_POOLS.Consumeables[value % #G.P_CENTER_POOLS.Consumeables].key]
+			value = zero_geyser_value()
+			result = zero_geyser_result(value)
+			info_queue[#info_queue + 1] = result
 		end
-		return { vars = { value or 0, value and " = " or "", value and G.P_CENTER_POOLS.Consumeables[value % #G.P_CENTER_POOLS.Consumeables].name or "" } }
+		return { vars = { value or 0, value and " = " or "", result and localize{ type = 'name_text', set = result.set, key = result.key } or "" } }
     end,
 	use = function(self, card, area, copier)
 		G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.4, func = function()
             play_sound('tarot1')
             card:juice_up(0.3, 0.5)
         return true end }))
-		local value = 0
-		for k, v in pairs(G.hand.highlighted) do
-			value = value + v.base.nominal + v.ability.perma_bonus or 0
-		end
+		local result = zero_geyser_result(zero_geyser_value())
 		SMODS.destroy_cards(G.hand.highlighted)
-		value = value % #G.P_CENTER_POOLS.Consumeables
-		SMODS.add_card({ key = G.P_CENTER_POOLS.Consumeables[value].key })
+		SMODS.add_card({ key = result.key })
 		delay(0.3)
     end,
 	can_use = function(self, card)

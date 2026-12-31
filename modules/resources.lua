@@ -189,6 +189,11 @@ SMODS.Shader{
 }
 
 SMODS.Shader{
+	key = "dream",
+	path = "dream.fs"
+}
+
+SMODS.Shader{
 	key = "matrix",
 	path = "matrix.fs"
 }

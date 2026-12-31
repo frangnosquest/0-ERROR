@@ -22,6 +22,7 @@ assert(SMODS.load_file("./modules/tarot.lua"))()
 assert(SMODS.load_file("./modules/planet.lua"))()
 assert(SMODS.load_file("./modules/spectral.lua"))()
 assert(SMODS.load_file("./modules/code_fu.lua"))()
+assert(SMODS.load_file("./modules/fcg.lua"))()
 assert(SMODS.load_file("./modules/vouchers.lua"))()
 assert(SMODS.load_file("./modules/decks.lua"))()
 assert(SMODS.load_file("./modules/secret.lua"))()
@@ -34,6 +35,7 @@ end
 if next(SMODS.find_mod('Cryptid')) then
 	assert(SMODS.load_file("./modules/crossmod/cryptid/vouchers.lua"))()
 	assert(SMODS.load_file("./modules/crossmod/cryptid/bg_music.lua"))()
+	assert(SMODS.load_file("./modules/crossmod/cryptid/deck_sprites.lua"))()
 end
 
 assert(SMODS.load_file("./modules/challenges.lua"))()

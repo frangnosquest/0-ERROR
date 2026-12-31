@@ -4,8 +4,15 @@ SMODS.Back{
     pos = { x = 0, y = 0 },
     atlas = 'zero_decks',
     config = { hands = -2 },
+    unlocked = false,
+    check_for_unlock = function(self, args)
+        return args.type == 'win' and zero_brights_in_deck()
+    end,
+    locked_loc_vars = function(self)
+        return { vars = { colours = {G.C.SUITS.zero_Brights} } }
+    end,
     loc_vars = function(self, info_queue, card)
-        return { vars = { colours = {G.C.SUITS[zero_Brights]} } }
+        return { vars = { colours = {G.C.SUITS.zero_Brights} } }
     end,
     initial_deck = { suits = {} },
     apply = function(self, back)
@@ -29,7 +36,9 @@ SMODS.Back{
     name = "Draft Deck",
     key = "draft", 
     pos = { x = 2, y = 1 },
-    atlas = 'zero_decks'
+    atlas = 'zero_decks',
+    unlocked = false,
+    unlock_condition = { type = 'discover_amount', amount = 125 }
 }
 
 SMODS.Back{
@@ -39,17 +48,49 @@ SMODS.Back{
     atlas = 'zero_decks',
 	unlocked = false,
 	check_for_unlock = function(self, args)
-		for _, j in ipairs(G.P_CENTER_POOLS.Joker) do
-			if j.unlocked and j.rarity == "zero_patron" then
-				return true
-			end
-		end
+		return zero_patron_challenge_beaten(args)
 	end,
 }
 
+function zero_is_patron_challenge(id)
+    if not id then return false end
+    for _, ch in ipairs(G.CHALLENGES) do
+        if ch.id == id then
+            for _, rule in ipairs(ch.rules and ch.rules.custom or {}) do
+                if rule.id == 'zero_patron_unlock' then return true end
+            end
+            return false
+        end
+    end
+    return false
+end
+
+function zero_patron_challenge_beaten(args)
+    if args and args.type == 'win_challenge' and zero_is_patron_challenge(G.GAME and G.GAME.challenge) then
+        return true
+    end
+    for _, j in ipairs(G.P_CENTER_POOLS.Joker) do
+        if j.unlocked and j.rarity == "zero_patron" then
+            return true
+        end
+    end
+end
+
+local zero_starting_challenge = nil
+local old_back_init = Back.init
+function Back:init(selected_back)
+    old_back_init(self, selected_back)
+    if self.effect.center.key == 'b_challenge' and zero_is_patron_challenge(zero_starting_challenge or (G.GAME and G.GAME.challenge)) then
+        self.atlas = G.P_CENTERS.b_zero_draft.atlas
+        self.pos.x, self.pos.y = 4, 1
+    end
+end
+
 local old_start_run = Game.start_run
 function Game:start_run(args)
+    zero_starting_challenge = args and args.challenge and args.challenge.id
     old_start_run(self, args)
+    zero_starting_challenge = nil
     local back_key = G.GAME.selected_back.effect.center.key
     if (back_key == 'b_zero_draft' or back_key == 'b_zero_divine') and not G.GAME.zero_deck_drafted then
         G.GAME.zero_draft_type = (back_key == 'b_zero_draft') and "draft" or "divine"
@@ -75,7 +116,7 @@ function create_UIBox_unified_draft()
             local pool = G.P_CENTER_POOLS.Joker
             local temp_pool = {}
             for _, v in ipairs(pool) do 
-                if v.unlocked and v.discovered and (not v.in_pool or v.in_pool()) and type(v.rarity) == "number" and v.rarity < 4 and (v.eternal_compat == nil or v.eternal_compat == true) then
+                if v.unlocked and (not v.in_pool or v.in_pool()) and type(v.rarity) == "number" and v.rarity < 4 and (v.eternal_compat == nil or v.eternal_compat == true) then
                     table.insert(temp_pool, v.key) 
                 end
             end
@@ -121,14 +162,14 @@ function create_UIBox_unified_draft()
         local key = G.GAME.custom_draft_options[i]
         if key then
             local center = G.P_CENTERS[key]
-            local card = Card(G.custom_draft_selection[i].T.x, G.custom_draft_selection[i].T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center)
+            local card = Card(G.custom_draft_selection[i].T.x, G.custom_draft_selection[i].T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center, { bypass_discovery_center = center.unlocked, bypass_discovery_ui = center.unlocked })
             card.no_ui = true; card.config.card.no_ui = true; card.ability.fake_draft_joker = true
             G.custom_draft_selection[i]:emplace(card)
         end
     end
     G.custom_draft_preview = CardArea(G.ROOM.T.x, G.ROOM.T.h, G.CARD_W, G.CARD_H, {card_limit = 1, type = "title", highlight_limit = 0})
     local center = G.GAME.custom_draft_viewed or G.P_CENTERS["j_joker"]
-    local preview_card = Card(G.custom_draft_preview.T.x+G.custom_draft_preview.T.w/2-G.CARD_W/2, G.custom_draft_preview.T.y+G.custom_draft_preview.T.h/2-G.CARD_H/2, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center)
+    local preview_card = Card(G.custom_draft_preview.T.x+G.custom_draft_preview.T.w/2-G.CARD_W/2, G.custom_draft_preview.T.y+G.custom_draft_preview.T.h/2-G.CARD_H/2, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center, { bypass_discovery_center = center.unlocked, bypass_discovery_ui = center.unlocked })
     preview_card.states.hover.can = false
     G.custom_draft_preview:emplace(preview_card)
     local minw = 3.5
@@ -192,7 +233,7 @@ G.FUNCS.update_custom_draft_grid = function()
     for i = 1, 6 do
         local key = G.GAME.custom_draft_options[offset + i]
         if key then
-            local card = Card(G.custom_draft_selection[i].T.x, G.custom_draft_selection[i].T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.P_CENTERS[key])
+            local card = Card(G.custom_draft_selection[i].T.x, G.custom_draft_selection[i].T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.P_CENTERS[key], { bypass_discovery_center = G.P_CENTERS[key].unlocked, bypass_discovery_ui = G.P_CENTERS[key].unlocked })
             card.no_ui = true; card.config.card.no_ui = true; card.ability.fake_draft_joker = true
             G.custom_draft_selection[i]:emplace(card)
         end
@@ -223,7 +264,7 @@ G.FUNCS.RUN_SETUP_check_unified_card = function(e)
     if e.config.object and G.GAME.custom_draft_viewed.name ~= e.config.id then
         local c = G.custom_draft_preview:remove_card(G.custom_draft_preview.cards[1])
         c:remove()
-        local card = Card(G.custom_draft_preview.T.x+G.custom_draft_preview.T.w/2-G.CARD_W/2, G.custom_draft_preview.T.y+G.custom_draft_preview.T.h/2-G.CARD_H/2, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.GAME.custom_draft_viewed)
+        local card = Card(G.custom_draft_preview.T.x+G.custom_draft_preview.T.w/2-G.CARD_W/2, G.custom_draft_preview.T.y+G.custom_draft_preview.T.h/2-G.CARD_H/2, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.GAME.custom_draft_viewed, { bypass_discovery_center = G.GAME.custom_draft_viewed.unlocked, bypass_discovery_ui = G.GAME.custom_draft_viewed.unlocked })
         card.states.hover.can = false
         G.custom_draft_preview:emplace(card)
         e.config.id = G.GAME.custom_draft_viewed.name
@@ -287,7 +328,7 @@ G.FUNCS.custom_draft_select = function()
     local center = G.GAME.custom_draft_viewed or G.P_CENTERS["j_joker"]
     G.E_MANAGER:add_event(Event({
         func = function()
-            local card = Card(G.deck.T.x+G.deck.T.w-G.CARD_W*0.6, G.deck.T.y-G.CARD_H*1.6, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center)
+            local card = Card(G.deck.T.x+G.deck.T.w-G.CARD_W*0.6, G.deck.T.y-G.CARD_H*1.6, G.CARD_W, G.CARD_H, G.P_CARDS.empty, center, { bypass_discovery_center = true, bypass_discovery_ui = true, bypass_back = G.GAME.selected_back.pos })
             if G.GAME.zero_draft_type == "draft" then
                 card.ability.eternal = true
             end

@@ -204,6 +204,7 @@ function Bejewelatro.f.draw_random_jewelless_card()
             break
         end
     end
+    if #jewelless_cards == 0 then return end
     random_card = pseudorandom_element(jewelless_cards, pseudoseed('in_deck'))
     local is_in_hand = false
     for k,v in ipairs(G.hand.cards) do
@@ -241,6 +242,153 @@ function Bejewelatro.f.jewel_swap(card1, card2, destroyed_swap)
 
     card1:set_card_area(Bejewelatro.jewel_rows[card1.position.y])
     card2:set_card_area(Bejewelatro.jewel_rows[card2.position.y])
+end
+
+function Bejewelatro.f.award_colours(colours)
+    local collected = false
+    local jewel_colours_in_deck = {}
+
+    for kk, vv in pairs(colours) do
+        for _, v in ipairs(G.deck.cards) do
+            if kk and v.ability[kk] then
+                jewel_colours_in_deck[#jewel_colours_in_deck+1] = kk
+                break
+            end
+        end
+    end
+
+    if #jewel_colours_in_deck > 0 then -- there exists a card in deck with corresponding jewel(s)
+        local valid_jewels = {}
+        local random_jewelled_card = nil
+        for _, v in ipairs(G.deck.cards) do
+            for kk, vv in pairs(colours) do
+                if kk and v.ability[kk] then
+                    valid_jewels[#valid_jewels+1] = v
+                    break
+                end
+            end
+        end
+        random_jewelled_card = pseudorandom_element(valid_jewels, pseudoseed('in_deck'))
+        if random_jewelled_card then
+            local new_colour_list_length = 0
+            for kk, vv in pairs(colours) do
+                if colours[kk] then
+                    new_colour_list_length = new_colour_list_length + 1
+                end
+            end
+            if new_colour_list_length >= 2 then -- add multijewel to card if multiple jewels was matched
+                G.E_MANAGER:add_event(Event({
+                    trigger = 'after',
+                    blockable = false,
+                    func = (function() 
+                        for kk, vv in pairs(colours) do
+                            random_jewelled_card.ability[kk] = true
+                            G.GAME.blind:debuff_card(random_jewelled_card)
+                        end
+                        return true 
+                    end)
+                }))
+            end
+            if #G.hand.cards < G.hand.config.card_limit then
+                draw_card(G.deck, G.hand, 90,'up', nil, random_jewelled_card)
+                collected = true
+            else
+                local leftmost_card = nil
+                for k,v in ipairs(G.hand.cards) do
+                    local is_jewelless = true
+                    for i=1,#jewel_list do
+                        if v.ability['zero_'..jewel_list[i]] then
+                            is_jewelless = false
+                            break
+                        end
+                    end
+                    if is_jewelless then
+                        leftmost_card = v
+                        break
+                    end
+                end
+                if leftmost_card then
+                    draw_card(G.hand, G.deck, 90,'up', nil, leftmost_card)
+                    draw_card(G.deck, G.hand, 90,'up', nil, random_jewelled_card)
+                    collected = true
+                end
+            end
+            Bejewelatro.draw_multijewel = nil
+        end
+
+    else -- no cards in deck have a corresponding jewel
+        local leftmost_card = nil
+        for k,v in ipairs(G.hand.cards) do
+            local is_jewelless = true
+            for i=1,#jewel_list do
+                if v.ability['zero_'..jewel_list[i]] then
+                    is_jewelless = false
+                    break
+                end
+            end
+            if is_jewelless then
+                leftmost_card = v
+                break
+            end
+        end
+        if leftmost_card then
+            collected = true
+            for k,v in pairs(colours) do
+                leftmost_card.ability[k] = true
+                G.GAME.blind:debuff_card(leftmost_card)
+                leftmost_card:juice_up()
+            end
+        end
+
+        if #G.hand.cards < G.hand.config.card_limit then
+            Bejewelatro.f.draw_random_jewelless_card()
+        end
+    end
+
+    return collected
+end
+
+function Bejewelatro.f.award_solo_matches(matches)
+    local match = table.remove(matches, 1)
+    if not match then return end
+    G.E_MANAGER:add_event(Event({
+        trigger = 'after',
+        delay = 0.1,
+        func = function()
+            if G.STATE == G.STATES.SELECTING_HAND then
+                local collected = Bejewelatro.f.award_colours({ [match.colour] = true })
+                if collected and match.joker.area == G.jokers then
+                    SMODS.calculate_effect({ message = localize('k_zero_collected_ex'), colour = G.C.RED }, match.joker)
+                end
+                Bejewelatro.f.award_solo_matches(matches)
+            end
+            return true
+        end
+    }))
+end
+
+function Bejewelatro.f.roll_solo_matches(initial)
+    local jokers = SMODS.find_card('j_zero_virtualunreality')
+    local matches = {}
+    for i = 1, 8 do
+        for j = 1, 8 do
+            local jewel = Bejewelatro.jewel_rows[i].cards[j]
+            local fell = jewel.fell
+            jewel.fell = nil
+            if fell and not initial and #jokers > 0 and not jewel.dissolve_target
+            and not jewel.getting_destroyed and is_jewel_colour(jewel, 'c_zero_redjewel', 'board') then
+                for _, joker in ipairs(jokers) do
+                    if SMODS.pseudorandom_probability(joker, 'zero_virtualunreality', 1, joker.ability.extra.odds) then
+                        jewel.dissolve_target = true
+                        jewel.destroyed = { colours = { G.C.RED, G.C.BLACK } }
+                        matches[#matches + 1] = { joker = joker, colour = string.sub(jewel.config.center.key, 3) }
+                        break
+                    end
+                end
+            end
+        end
+    end
+    Bejewelatro.f.award_solo_matches(matches)
 end
 
 function Bejewelatro.f.jewel_drag(card1, card2)
@@ -302,101 +450,7 @@ function Bejewelatro.f.jewel_drag(card1, card2)
                     end
                 end
                 
-                local jewel_colours_in_deck = {}
-
-                for kk, vv in pairs(Bejewelatro.new_colour_list) do
-                    for _, v in ipairs(G.deck.cards) do
-                        if kk and v.ability[kk] then
-                            jewel_colours_in_deck[#jewel_colours_in_deck+1] = kk
-                            break
-                        end
-                    end
-                end
-
-                if #jewel_colours_in_deck > 0 then -- there exists a card in deck with corresponding jewel(s)
-                    local valid_jewels = {}
-                    local random_jewelled_card = nil
-                    for _, v in ipairs(G.deck.cards) do
-                        for kk, vv in pairs(Bejewelatro.new_colour_list) do
-                            if kk and v.ability[kk] then
-                                valid_jewels[#valid_jewels+1] = v
-                                break
-                            end
-                        end
-                    end
-                    random_jewelled_card = pseudorandom_element(valid_jewels, pseudoseed('in_deck'))
-                    if random_jewelled_card then
-                        local new_colour_list_length = 0
-                        for kk, vv in pairs(Bejewelatro.new_colour_list) do
-                            if Bejewelatro.new_colour_list[kk] then
-                                new_colour_list_length = new_colour_list_length + 1
-                            end
-                        end
-                        if new_colour_list_length >= 2 then -- add multijewel to card if multiple jewels was matched
-                            G.E_MANAGER:add_event(Event({
-                                trigger = 'after',
-                                blockable = false,
-                                func = (function() 
-                                    for kk, vv in pairs(Bejewelatro.new_colour_list) do
-                                        random_jewelled_card.ability[kk] = true
-                                        G.GAME.blind:debuff_card(random_jewelled_card)
-                                    end
-                                    return true 
-                                end)
-                            }))
-                        end
-                        if #G.hand.cards < G.hand.config.card_limit then
-                            draw_card(G.deck, G.hand, 90,'up', nil, random_jewelled_card)
-                        else
-                            local leftmost_card = nil
-                            for k,v in ipairs(G.hand.cards) do
-                                local is_jewelless = true
-                                for i=1,#jewel_list do
-                                    if v.ability['zero_'..jewel_list[i]] then
-                                        is_jewelless = false
-                                        break
-                                    end
-                                end
-                                if is_jewelless then
-                                    leftmost_card = v
-                                    break
-                                end
-                            end
-                            if leftmost_card then
-                                draw_card(G.hand, G.deck, 90,'up', nil, leftmost_card)
-                                draw_card(G.deck, G.hand, 90,'up', nil, random_jewelled_card)
-                            end
-                        end
-                        Bejewelatro.draw_multijewel = nil
-                    end
-
-                else -- no cards in deck have a corresponding jewel
-                    local leftmost_card = nil
-                    for k,v in ipairs(G.hand.cards) do
-                        local is_jewelless = true
-                        for i=1,#jewel_list do
-                            if v.ability['zero_'..jewel_list[i]] then
-                                is_jewelless = false
-                                break
-                            end
-                        end
-                        if is_jewelless then
-                            leftmost_card = v
-                            break
-                        end
-                    end
-                    if leftmost_card then
-                        for k,v in pairs(Bejewelatro.new_colour_list) do
-                            leftmost_card.ability[k] = true
-                            G.GAME.blind:debuff_card(leftmost_card)
-                            leftmost_card:juice_up()
-                        end
-                    end
-
-                    if #G.hand.cards < G.hand.config.card_limit then
-                        Bejewelatro.f.draw_random_jewelless_card()
-                    end
-                end
+                local chain = { steps = 0, collected = Bejewelatro.f.award_colours(Bejewelatro.new_colour_list) }
 
                 card1.states.drag.can = true
                 card2.states.drag.can = true
@@ -405,7 +459,7 @@ function Bejewelatro.f.jewel_drag(card1, card2)
                     blockable = false,
                     delay =  0.2*G.SETTINGS.GAMESPEED,
                     func = (function() 
-                        Bejewelatro.f.jewel_refill()
+                        Bejewelatro.f.jewel_refill(nil, chain)
                         return true 
                     end)
                 }))
@@ -607,12 +661,13 @@ function CardArea:emplace_2(card, location) -- properly handle emplace stuff whe
     self:align_cards()
 end
 
-function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other jewels have been destroyed
+function Bejewelatro.f.jewel_refill(initial, chain) -- drop jewels downward after other jewels have been destroyed
     for i = 8, 1, -1 do -- go through each row bottom to top
         for _, jwl in ipairs(Bejewelatro.jewel_rows[i].cards) do 
             if jwl.getting_destroyed then
                 for j = jwl.position.y-1 , 1, -1 do -- go through each jewel above upwards
                     if not Bejewelatro.jewel_rows[j].cards[jwl.position.x].getting_destroyed then
+                        Bejewelatro.jewel_rows[j].cards[jwl.position.x].fell = true
                         Bejewelatro.f.jewel_swap(jwl, Bejewelatro.jewel_rows[j].cards[jwl.position.x], true)
                         break
                     end
@@ -623,6 +678,7 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
     
     local destroy_count = 0
     for i = 8,1,-1 do -- go through each column
+        destroy_count = 8
         for j = 1,8 do -- go through each row in column
             if Bejewelatro.jewel_rows[j].cards[i] and not Bejewelatro.jewel_rows[j].cards[i].getting_destroyed then
                 destroy_count = j - 1
@@ -642,6 +698,7 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
                 })
                 Bejewelatro.jewel_rows[j]:emplace_2(card_jewel, i)
                 card_jewel.position = {x = i, y = j}
+                card_jewel.fell = true
             end
         end
     end
@@ -661,6 +718,7 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
                     end)
                 end
             end
+            Bejewelatro.f.roll_solo_matches(initial)
             for i = 1, 8 do
                 for j = 1, 8 do
                     if Bejewelatro.jewel_rows[i].cards[j].dissolve_target then
@@ -668,6 +726,10 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
                         combo_destroy_count = combo_destroy_count + 1
                     end
                 end
+            end
+            if chain and combo_destroy_count > 0 then
+                chain.steps = chain.steps + 1
+                SMODS.calculate_context({ zero_chain_reaction = chain })
             end
             --if not initial then
                 if combo_destroy_count >= 0 and combo_destroy_count < 5 then
@@ -678,7 +740,7 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
                             play_sound('multhit1', math.random()*0.2 + 1.2,0.8)
                         return true end)
                     }))
-                elseif combo_destroy_count > 5 then
+                elseif combo_destroy_count >= 5 then
                     G.E_MANAGER:add_event(Event({
                         trigger = 'after',
                         blockable = false,
@@ -698,7 +760,7 @@ function Bejewelatro.f.jewel_refill(initial) -- drop jewels downward after other
         delay =  0.1*G.SETTINGS.GAMESPEED,
         func = (function() 
             if combo_destroy_count > 0 then
-                Bejewelatro.f.jewel_refill()
+                Bejewelatro.f.jewel_refill(initial, chain)
             end
             return true 
         end)
@@ -724,6 +786,10 @@ function Bejewelatro.f.check_line(get_jewel)
             else
                 break
             end
+        end
+
+        if flush >= 6 then
+            check_for_unlock({ type = 'zero_six_gem_match' })
         end
 
         if flush >= 3 then

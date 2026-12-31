@@ -712,3 +712,166 @@ function G.UIDEF.challenge_description_tab(args)
 	end
 	return ret
 end
+
+local zero_growth_keys = {
+	{ stat = "mult", keys = { "mult" } },
+	{ stat = "xmult", keys = { "xmult", "x_mult", "Xmult" } },
+	{ stat = "chips", keys = { "chips" } },
+	{ stat = "xchips", keys = { "xchips", "x_chips", "Xchips" } },
+	{ stat = "dollars", keys = { "dollars" } },
+}
+
+local zero_growth_vanilla = {
+	j_green_joker = { stat = "mult", key = "mult", base = 0 },
+	j_ride_the_bus = { stat = "mult", key = "mult", base = 0 },
+	j_red_card = { stat = "mult", key = "mult", base = 0 },
+	j_trousers = { stat = "mult", key = "mult", base = 0 },
+	j_campfire = { stat = "xmult", key = "x_mult", base = 1 },
+	j_madness = { stat = "xmult", key = "x_mult", base = 1 },
+	j_hit_the_road = { stat = "xmult", key = "x_mult", base = 1 },
+	j_caino = { stat = "xmult", key = "caino_xmult", base = 1 },
+}
+
+local function zero_growth_slots(card)
+	local center = card.config.center
+	local config = center.config or {}
+	local slots = {}
+	if center.key == "j_swashbuckler" then return slots end
+	local vanilla = zero_growth_vanilla[center.key]
+	if vanilla then
+		slots[vanilla.stat] = { values = card.ability, key = vanilla.key, base = vanilla.base }
+	end
+	for _, growth in ipairs(zero_growth_keys) do
+		for _, key in ipairs(growth.keys) do
+			if not slots[growth.stat] then
+				if type(config.extra) == "table" and type(config.extra[key]) == "number" and type(card.ability.extra) == "table" then
+					slots[growth.stat] = { values = card.ability.extra, key = key, base = config.extra[key] }
+				elseif type(config[key]) == "number" then
+					slots[growth.stat] = { values = card.ability, key = key == "Xmult" and "x_mult" or key, base = config[key] }
+				end
+			end
+		end
+	end
+	return slots
+end
+
+local function zero_scramble_pool(card)
+	local current = card.config.center
+	local pool = {}
+	for _, center in ipairs(G.P_CENTER_POOLS.Joker) do
+		if center.rarity == current.rarity and center.key ~= current.key
+			and (center.unlocked ~= false or center.rarity == 4)
+			and not G.GAME.banned_keys[center.key]
+			and not (center.yes_pool_flag and not G.GAME.pool_flags[center.yes_pool_flag])
+			and not (center.no_pool_flag and G.GAME.pool_flags[center.no_pool_flag])
+			and not (card.ability.eternal and center.eternal_compat == false)
+			and SMODS.add_to_pool(center, { source = 'zero_scramble' })
+			and (SMODS.showman(center.key) or not next(SMODS.find_card(center.key, true))) then
+			local allowed = true
+			if center.enhancement_gate then
+				allowed = false
+				for _, playing_card in ipairs(G.playing_cards) do
+					if SMODS.has_enhancement(playing_card, center.enhancement_gate) then
+						allowed = true
+						break
+					end
+				end
+			end
+			if allowed then
+				pool[#pool + 1] = center
+			end
+		end
+	end
+	return pool
+end
+
+function zero_scramble_joker(card)
+	if card.config.center.rarity == "zero_secret" then return end
+	local pool = zero_scramble_pool(card)
+	if #pool == 0 then return end
+	local growth = card.ability.zero_growth or {}
+	for stat, slot in pairs(zero_growth_slots(card)) do
+		local value = slot.values[slot.key]
+		if type(value) == "number" then
+			growth[stat] = value > slot.base and value - slot.base or nil
+		end
+	end
+	card:set_ability((pseudorandom_element(pool, pseudoseed('zero_scramble'))))
+	card.ability.zero_growth = growth
+	for stat, slot in pairs(zero_growth_slots(card)) do
+		local value = slot.values[slot.key]
+		if growth[stat] and type(value) == "number" then
+			slot.values[slot.key] = value + growth[stat]
+		end
+	end
+	card:set_cost()
+end
+
+SMODS.Challenge {
+	key = "another_time_another_place",
+	rules = {
+		custom = {
+			{id = "zero_unlimited_jokers", value = true},
+			{id = "zero_scramble", value = true},
+			{id = "zero_scramble_growth", value = true},
+			{id = "zero_patron_unlock", value = true}
+		}
+	},
+	restrictions = {
+		banned_cards = {
+			{ id = 'j_stencil' },
+			{ id = 'j_zero_watering_can' },
+			{ id = 'v_blank' },
+			{ id = 'v_antimatter' },
+			{ id = 'c_zero_darkenergy' },
+		},
+	},
+	apply = function(self, back)
+		G.GAME.starting_params.joker_slots = 999
+	end,
+	calculate = function(self, context)
+		if context.press_play and #G.jokers.cards > 0 then
+			G.E_MANAGER:add_event(Event({
+				trigger = 'after',
+				delay = 0.2,
+				func = function()
+					for _, joker in ipairs(G.jokers.cards) do
+						joker:flip()
+					end
+					play_sound('card1', 0.9)
+					return true
+				end
+			}))
+			G.E_MANAGER:add_event(Event({
+				trigger = 'after',
+				delay = 0.4,
+				func = function()
+					local jokers = {}
+					for _, joker in ipairs(G.jokers.cards) do
+						jokers[#jokers + 1] = joker
+					end
+					for _, joker in ipairs(jokers) do
+						if not joker.getting_sliced then
+							zero_scramble_joker(joker)
+						end
+					end
+					return true
+				end
+			}))
+			G.E_MANAGER:add_event(Event({
+				trigger = 'after',
+				delay = 0.2,
+				func = function()
+					for _, joker in ipairs(G.jokers.cards) do
+						joker:flip()
+						joker:juice_up(0.3, 0.3)
+					end
+					play_sound('tarot2', 0.8)
+					return true
+				end
+			}))
+			delay(0.4)
+		end
+	end,
+	button_colour = SMODS.Gradients.zero_patron
+}

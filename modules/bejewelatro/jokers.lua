@@ -25,7 +25,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 2,
-    discovered = true,
     config = { extra = { mult = 4 }, },
     loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.mult } }
@@ -51,7 +50,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -78,7 +76,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -105,7 +102,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -132,7 +128,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -159,7 +154,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -186,7 +180,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -213,7 +206,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -240,7 +232,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 3,
-    discovered = true,
     config = { extra = { mult = 10, type = 'zero_jewel_pair' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -266,7 +257,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 10, type = 'zero_jewel_spectrum' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -292,7 +282,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 12, type = 'zero_jewel_twopair' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -318,7 +307,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { mult = 16, type = 'zero_jewel_three' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -344,7 +332,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 5,
-    discovered = true,
     config = { extra = { mult = 20, chips = 75, type = 'zero_jewel_house' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -371,7 +358,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 5,
-    discovered = true,
     config = { extra = { mult = 24, chips = 120, type = 'zero_jewel_four' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -398,7 +384,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 5,
-    discovered = true,
     config = { extra = { mult = 28, chips = 150, type = 'zero_jewel_flush' }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -424,7 +409,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { Xmult = 1.5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -450,7 +434,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = false,
     cost = 7,
-    discovered = true,
     config = { extra = { hand_size_mod = 1, hand_size = 0 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -491,7 +474,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { odds = 2, dollars = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -521,7 +503,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { odds = 2, Xchips = 2 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -549,7 +530,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { chips = 80 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -575,7 +555,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { odds = 3 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -621,7 +600,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = true,
     cost = 7,
-    discovered = true,
     config = { extra = { odds = 5 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -667,7 +645,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = false,
     cost = 5,
-    discovered = true,
     in_pool = function(self, args)
         return do_bejewelatro()
     end,
@@ -681,7 +658,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = false,
     cost = 6,
-    discovered = true,
     in_pool = function(self, args)
         return do_bejewelatro()
     end,
@@ -696,7 +672,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = true,
     cost = 4,
-    discovered = true,
     config = { extra = { discards_mod = 2 }, },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -734,7 +709,6 @@ SMODS.Joker {
     rarity = 1,
     blueprint_compat = false,
     cost = 5,
-    discovered = true,
     in_pool = function(self, args)
         return do_bejewelatro()
     end,
@@ -758,7 +732,6 @@ SMODS.Joker {
     rarity = 2,
     blueprint_compat = false,
     cost = 6,
-    discovered = true,
     config = { extra = { money = 4 } },
     in_pool = function(self, args)
         return do_bejewelatro()
@@ -784,6 +757,61 @@ SMODS.Joker {
         end
     end
 }
+
+SMODS.Joker {
+    key = "virtualunreality",
+    atlas = "zero_jokersBejeweled",
+    pos = { x = 7, y = 2 },
+    rarity = 2,
+    blueprint_compat = false,
+    cost = 6,
+    config = { extra = { odds = 3 }, },
+    in_pool = function(self, args)
+        return do_bejewelatro()
+    end,
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue + 1] = { key = 'zero_collect_explainer', set = 'Other' }
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_virtualunreality')
+        return { vars = { numerator, denominator } }
+    end,
+}
+
+-- concept bejeweled joker i randomly came up with lol
+--[[
+SMODS.Joker {
+    key = "wip_combo",
+    atlas = "zero_jokersBejeweled",
+    pos = { x = 0, y = 0 },
+    rarity = 3,
+    blueprint_compat = true,
+    perishable_compat = false,
+    cost = 8,
+    config = { extra = { mult = 0, mult_mod = 2 }, },
+    in_pool = function(self, args)
+        return do_bejewelatro()
+    end,
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue + 1] = { key = 'zero_collect_explainer', set = 'Other' }
+        return { vars = { card.ability.extra.mult_mod, card.ability.extra.mult } }
+    end,
+    calculate = function(self, card, context)
+        if context.zero_chain_reaction and context.zero_chain_reaction.collected
+        and not context.blueprint and not context.joker_retrigger then
+            local gain = card.ability.extra.mult_mod * 2 ^ (context.zero_chain_reaction.steps - 1)
+            card.ability.extra.mult = card.ability.extra.mult + gain
+            return {
+                message = localize { type = 'variable', key = 'a_mult', vars = { gain } },
+                colour = G.C.MULT,
+            }
+        end
+        if context.joker_main and card.ability.extra.mult > 0 then
+            return {
+                mult = card.ability.extra.mult
+            }
+        end
+    end
+}
+]]
 
 local banned_jokers = {
     'j_jimbo',

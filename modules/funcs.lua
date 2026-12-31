@@ -125,18 +125,28 @@ zero_ond_mutate = function(self, ond, target)
 	return "k_" .. outcome .. "_ex"
 end
 
---for lipu suno, compose Toki Pona numerals using luka (5), tu (2), wan (1)
+--for lipu suno, compose Toki Pona numerals using ale (100), mute (20), luka (5), tu (2), wan (1)
 --i need this so that the joker can have dynamic odds like all the others for oops-like effects...
+zero_reduce_odds = function(numerator, denominator)
+    local x, y = math.floor(numerator * 100 + 0.5), math.floor(denominator * 100 + 0.5)
+    if x <= 0 or y <= 0 then return numerator, denominator end
+    local a, b = x, y
+    while b ~= 0 do a, b = b, a % b end
+    return x / a, y / a
+end
+
 zero_compose_toki_pona = function(number)
+    number = math.floor(number * 100 + 0.5) / 100
     if number <= 0 then return "ala" end
+    if number >= 1000 then return "ale" end
+    local whole = math.floor(number)
+    if whole == 0 then return "lili" end
     local parts = {}
-    local fives = math.floor(number / 5)
-    local remainder = number % 5
-    local twos = math.floor(remainder / 2)
-    local ones = remainder % 2
-    for _ = 1, fives do table.insert(parts, "luka") end
-    for _ = 1, twos  do table.insert(parts, "tu")   end
-    for _ = 1, ones  do table.insert(parts, "wan")  end
+    for _, numeral in ipairs({ { "ale", 100 }, { "mute", 20 }, { "luka", 5 }, { "tu", 2 }, { "wan", 1 } }) do
+        for _ = 1, math.floor(whole / numeral[2]) do table.insert(parts, numeral[1]) end
+        whole = whole % numeral[2]
+    end
+    if number > math.floor(number) then table.insert(parts, "en lili") end
     return table.concat(parts, " ")
 end
 
@@ -207,3 +217,78 @@ function zero_needlesslycomplexrandomchips(seed)
     return final
 end
 
+
+zero_talisman_loaded = (Talisman or next(SMODS.find_mod('Talisman'))) and true or false
+zero_emult_key = zero_talisman_loaded and 'emult' or 'zero_emult'
+
+if not zero_talisman_loaded then
+	table.insert(SMODS.other_calculation_keys, 'zero_emult')
+	if #SMODS.calculation_keys > 0 then
+		table.insert(SMODS.calculation_keys, 'zero_emult')
+	end
+	local alias__SMODS_calculate_individual_effect = SMODS.calculate_individual_effect
+	function SMODS.calculate_individual_effect(effect, scored_card, key, amount, from_edition)
+		if key == 'zero_emult' then
+			if amount == 1 then return end
+			if effect.card and effect.card ~= scored_card then juice_card(effect.card) end
+			SMODS.Scoring_Parameters.mult:modify(mult ^ amount - mult)
+			if not effect.remove_default_message then
+				card_eval_status_text(effect.message_card or effect.juice_card or scored_card or effect.card or effect.focus, 'extra', nil, percent, nil, {
+					message = localize({ type = 'variable', key = 'a_zero_emult', vars = { amount } }),
+					colour = G.C.DARK_EDITION,
+					Xmult_mod = true
+				})
+			end
+			return true
+		end
+		return alias__SMODS_calculate_individual_effect(effect, scored_card, key, amount, from_edition)
+	end
+end
+
+
+function zero_discovered_jokers(from_mod)
+	local count = 0
+	for _, v in ipairs(G.P_CENTER_POOLS.Joker) do
+		local wanted = not v.original_mod
+		if from_mod then wanted = v.original_mod and v.original_mod.id == "zeroError" end
+		if wanted and v.discovered then count = count + 1 end
+	end
+	return count
+end
+
+function zero_count_rank(cards, id)
+	local count = 0
+	for _, v in ipairs(cards or {}) do
+		if v:get_id() == id then count = count + 1 end
+	end
+	return count
+end
+
+function zero_count_enhanced(key)
+	local count = 0
+	for _, v in ipairs(G.playing_cards or {}) do
+		if v.config.center.key == key then count = count + 1 end
+	end
+	return count
+end
+
+function zero_count_brights()
+	local count = 0
+	for _, v in ipairs(G.playing_cards or {}) do
+		if v.base.suit == "zero_Brights" and not SMODS.has_no_suit(v) then count = count + 1 end
+	end
+	return count
+end
+
+function zero_count_jokers(filter)
+	local count = 0
+	for _, v in ipairs(G.jokers and G.jokers.cards or {}) do
+		if filter(v.config.center) then count = count + 1 end
+	end
+	return count
+end
+
+function zero_is_legendary_consumable(card)
+	local center = card.config.center
+	return center.hidden and center.original_mod and center.original_mod.id == "zeroError"
+end

@@ -7,6 +7,7 @@ SMODS.Atlas {
 
 SMODS.ConsumableType {
   key = "Cups",
+  default = "c_zero_cups_nine",
   primary_colour = HEX("53468A"),
   secondary_colour = HEX("8A71E1"),
   loc_txt = {
@@ -576,7 +577,8 @@ SMODS.Consumable{
 	},
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue + 1] = { key = 'e_negative', set = 'Edition', config = { extra = 1 } }
-        return { vars = { card.ability.extra.odds, G.GAME.probabilities.normal } }
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'zero_cups_ten')
+        return { vars = { denominator, numerator } }
     end,
 	can_use = function(self, card)
         return true

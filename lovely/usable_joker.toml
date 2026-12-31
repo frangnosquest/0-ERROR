@@ -10,20 +10,31 @@ target = 'functions/button_callbacks.lua'
 pattern = "elseif card.ability.set == 'Joker' then "
 position = 'before'
 payload = '''
-elseif card.config.center.zero_usable and card.from_area ~= G.shop and card.from_area ~= G.pack_cards then 
-	if not card.config.center.zero_stay_in_area then
+elseif card.config.center.zero_usable and area ~= G.shop and area ~= G.pack_cards then 
+	if not card.config.center.zero_stay_in_area and not card.config.center.zero_use_in_place then
     draw_card(G.hand, G.play, 1, 'up', true, card, nil, mute)
   end
   G.jokers:unhighlight_all()
 	dont_dissolve = true
   delay(0.2)
   zero_error_use_joker(card,area)
-  SMODS.calculate_context({using_consumeable = true, consumeable = card, area = card.from_area})
+  SMODS.calculate_context({using_consumeable = true, consumeable = card, area = area})
   -- G.jokers:emplace(card)
   -- play_sound('card1', 0.8, 0.6)
   -- play_sound('generic1')
   -- dont_dissolve = true
   -- delay_fac = 0.2
+'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = "if not card.from_area then card.from_area = card.area end"
+position = 'before'
+payload = '''
+if card.config.center.zero_use_in_place and card.area ~= G.pack_cards then nc = true end
 '''
 match_indent = true
 times = 1

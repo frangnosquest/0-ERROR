@@ -331,3 +331,26 @@ function Card:remove()
     end
     return ret
 end
+
+SMODS.Edition {
+    key = 'dream',
+    shader = 'zero_dream',
+    config = { card_limit = 1 },
+    badge_colour = HEX("E58FC4"),
+    discovered = true,
+    no_collection = true,
+    in_shop = false,
+    weight = 0,
+    disable_base_shader = true,
+    apply_to_float = true,
+    sound = { sound = "zero_galasfx", per = 1.3, vol = 0.5 },
+    in_pool = function(self)
+        return false
+    end,
+    loc_vars = function(self, info_queue, card)
+        return { vars = { self.config.card_limit } }
+    end,
+    on_apply = function(card)
+        card.ability.zero_dreaming = true
+    end
+}
