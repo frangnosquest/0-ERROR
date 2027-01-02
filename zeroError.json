@@ -6,7 +6,7 @@
   "prefix": "zero",
   "main_file": "main.lua",
 
-  "version": "1.1.1",
+  "version": "1.1.2",
   "badge_colour": "4F6367",
 
   "allow_redistribution": true,
