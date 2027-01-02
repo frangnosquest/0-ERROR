@@ -1794,7 +1794,7 @@ SMODS.Joker {
 		end
 	end,
 	in_pool = function(self)
-		for k,v in ipairs(G.playing_cards) do
+		for k,v in ipairs(G.playing_cards or {}) do
 			if SMODS.has_enhancement(v,"m_gold") or SMODS.has_enhancement(v,"m_steel") then
 				return true
 			end
@@ -4800,7 +4800,7 @@ SMODS.Joker {
         end
 	end,
 	in_pool = function(self)
-		for k,v in ipairs(G.playing_cards) do
+		for k,v in ipairs(G.playing_cards or {}) do
 			if SMODS.has_enhancement(v,"m_gold") or SMODS.has_enhancement(v,"m_steel") then
 				return true
 			end
@@ -5223,7 +5223,7 @@ SMODS.Joker {
 		draw_card(G.play, G.jokers, nil, 'up', nil, card)
 	end,
 	in_pool = function(self)
-		for k, v in pairs(G.jokers.cards) do
+		for k, v in pairs(G.jokers and G.jokers.cards or {}) do
 			if v.config.center.use and not v.config.center.zero_no_recharge then
 				return true
 			end
