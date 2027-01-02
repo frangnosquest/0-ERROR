@@ -21,6 +21,7 @@ SMODS.Back {
     atlas = 'zero_decks',
     config = { hand_size = -3, discards = 3, win_ante_mod = -2 },
     unlocked = false,
+    discovered = false,
     check_for_unlock = function(self, args)
         return args.type == 'zero_consumable_used' and zero_is_legendary_consumable(args.card)
     end,
@@ -48,6 +49,7 @@ SMODS.Back {
     atlas = 'zero_decks',
     config = { hand_size = -3, win_ante_mod = -2, stone_chips = 10 },
     unlocked = false,
+    discovered = false,
     check_for_unlock = function(self, args)
         return args.type == 'zero_consumable_used' and zero_is_legendary_consumable(args.card)
     end,

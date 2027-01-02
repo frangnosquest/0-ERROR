@@ -2,7 +2,6 @@ SMODS.Voucher {
 	key = 'better_dead_than_red',
 	atlas = 'zero_vouchers',
 	pos = { x = 2, y = 0 },
-	discovered = true,
 	requires = {
 		'v_zero_cataclysm'
 	},
@@ -30,7 +29,6 @@ SMODS.Voucher {
 	key = 'wine_cellar',
 	atlas = 'zero_vouchers',
 	pos = { x = 5, y = 0 },
-	discovered = true,
 	requires = {
 		'v_zero_fine_wine'
 	},

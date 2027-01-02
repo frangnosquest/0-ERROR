@@ -269,6 +269,7 @@ SMODS.Consumable {
         return G.hand and G.hand.highlighted and zero_craft(G.hand.highlighted, G.GAME.zero_recipes) and true or false
     end,
     update = function(self, card, dt) 
+        if not (self.discovered or card.bypass_discovery_center) then return end
         local crafted_joker = G.hand and #G.hand.highlighted > 0 and zero_craft(G.hand.highlighted, G.GAME.zero_recipes)
         if crafted_joker then
             update_philosopherstone_atlas(card, G.ASSET_ATLAS[G.P_CENTERS[crafted_joker].atlas], G.P_CENTERS[crafted_joker].pos)

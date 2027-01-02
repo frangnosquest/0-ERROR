@@ -14,8 +14,8 @@ SMODS.ConsumableType {
     name = 'Cups', -- used on card type badges
  		collection = 'Cups Cards', -- label for the button to access the collection
  		undiscovered = { -- description for undiscovered cards in the collection
- 			name = 'Undiscovered',
- 			text = { '???' },
+ 			name = 'Not Discovered',
+ 			text = { 'Purchase or use', 'this card in an', 'unseeded run to', 'learn what it does' },
  		},
   },
   collection_rows = { 7, 7 },
@@ -38,7 +38,6 @@ SMODS.Booster({
   draw_hand = true,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Cups", G.pack_cards, nil, nil, true, true, nil, "zero_cups")
     return n_card
@@ -62,7 +61,6 @@ SMODS.Booster({
   draw_hand = true,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Cups", G.pack_cards, nil, nil, true, true, nil, "zero_cups")
     return n_card
@@ -86,7 +84,6 @@ SMODS.Booster({
   draw_hand = true,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Cups", G.pack_cards, nil, nil, true, true, nil, "zero_cups")
     return n_card
@@ -110,7 +107,6 @@ SMODS.Booster({
   draw_hand = true,
   weight = 0.24,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Cups", G.pack_cards, nil, nil, true, true, nil, "zero_cups")
     return n_card

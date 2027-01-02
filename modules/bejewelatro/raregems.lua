@@ -30,8 +30,8 @@ SMODS.ConsumableType {
     name = 'Rare Gem',
  		collection = 'Rare Gems',
  		undiscovered = { 
- 			name = 'Undiscovered',
- 			text = { '???' },
+ 			name = 'Not Discovered',
+ 			text = { 'Purchase or use', 'this card in an', 'unseeded run to', 'learn what it does' },
  		},
     },
 }
@@ -83,7 +83,6 @@ for i = 1, #jewel_list do
         atlas = 'zero_raregemsBejeweled',
         pos = { x = atlas_x, y = atlas_y },
         unlocked = true,
-        discovered = true,
         config = { 
             gem_type = 'zero_'..jewel_list[i], 
             localized_gem_type = localized_jewel_list[i],
@@ -206,7 +205,6 @@ SMODS.Consumable {
     atlas = 'zero_spectralsBejeweled',
     pos = { x = 0, y = 0 },
     unlocked = true,
-    discovered = true,
     hidden = true,
     soul_set = 'zero_raregem',
     in_pool = function(self, args)
@@ -254,7 +252,6 @@ SMODS.Booster({
     draw_hand = true,
     weight = 0.48,
     unlocked = true,
-    discovered = true,
     create_card = function(self, card)
         local n_card = create_card("zero_raregem", G.pack_cards, nil, nil, true, true, nil, "zero_raregem")
         return n_card
@@ -297,7 +294,6 @@ SMODS.Booster({
     draw_hand = true,
     weight = 0.48,
     unlocked = true,
-    discovered = true,
     create_card = function(self, card)
         local n_card = create_card("zero_raregem", G.pack_cards, nil, nil, true, true, nil, "zero_raregem")
         return n_card
@@ -340,7 +336,6 @@ SMODS.Booster({
     draw_hand = true,
     weight = 0.48,
     unlocked = true,
-    discovered = true,
     create_card = function(self, card)
         local n_card = create_card("zero_raregem", G.pack_cards, nil, nil, true, true, nil, "zero_raregem")
         return n_card
@@ -383,7 +378,6 @@ SMODS.Booster({
     draw_hand = true,
     weight = 0.48,
     unlocked = true,
-    discovered = true,
     create_card = function(self, card)
         local n_card = create_card("zero_raregem", G.pack_cards, nil, nil, true, true, nil, "zero_raregem")
         return n_card

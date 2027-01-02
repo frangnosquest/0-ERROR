@@ -9,7 +9,6 @@ SMODS.Voucher {
 	key = 'homeworld',
 	atlas = 'zero_vouchers',
 	pos = { x = 0, y = 0 },
-	discovered = true
 }
 
 SMODS.Booster:take_ownership_by_kind('Celestial', {
@@ -79,7 +78,6 @@ SMODS.Voucher {
 	key = 'cataclysm',
 	atlas = 'zero_vouchers',
 	pos = { x = 1, y = 0 },
-	discovered = true,
 	unlocked = false,
 	unlock_condition = { type = 'zero_consumable_used', extra = 15 },
 	locked_loc_vars = function(self, info_queue, card)
@@ -106,7 +104,6 @@ SMODS.Voucher {
 	key = 'overturned',
 	atlas = 'zero_vouchers',
 	pos = { x = 3, y = 0 },
-	discovered = true,
 	redeem = function(self, card)
 		G.GAME.cups_rate = 3
 	end,
@@ -119,7 +116,6 @@ SMODS.Voucher {
 	config = {
 		pack = false
 	},
-	discovered = true,
 	unlocked = false,
 	unlock_condition = { type = 'zero_consumable_used', extra = 25 },
 	locked_loc_vars = function(self, info_queue, card)

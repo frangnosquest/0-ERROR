@@ -17,7 +17,6 @@ SMODS.Consumable {
   atlas = "zero_tarot",
   cost = 3,
   unlocked = true,
-  discovered = true,
   loc_vars = function(self, info_queue, card)
     return {vars = {
 	  card.ability.max_highlighted,
@@ -41,7 +40,6 @@ SMODS.Consumable {
   atlas = "zero_tarot",
   cost = 3,
   unlocked = true,
-  discovered = true,
   loc_vars = function(self, info_queue, card)
 	info_queue[#info_queue + 1] = G.P_CENTERS[card.ability.mod_conv]
 	return { vars = {
@@ -68,7 +66,6 @@ SMODS.Consumable {
   atlas = "zero_tarot",
   cost = 3,
   unlocked = true,
-  discovered = true,
   loc_vars = function(self, info_queue, card)
 	info_queue[#info_queue + 1] = G.P_CENTERS[card.ability.mod_conv]
 	return { vars = {

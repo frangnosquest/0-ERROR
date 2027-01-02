@@ -21,8 +21,8 @@ SMODS.ConsumableType {
     name = 'Prestige', -- used on card type badges
  		collection = 'Prestige Cards', -- label for the button to access the collection
  		undiscovered = { -- description for undiscovered cards in the collection
- 			name = 'Undiscovered',
- 			text = { '???' },
+ 			name = 'Not Discovered',
+ 			text = { 'Purchase or use', 'this card in an', 'unseeded run to', 'learn what it does' },
  		},
   },
   collection_rows = { 4, 5 },
@@ -38,7 +38,6 @@ SMODS.Booster({
   cost = 4,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Prestige", G.pack_cards, nil, nil, true, true, nil, "zero_prestige")
     return n_card
@@ -61,7 +60,6 @@ SMODS.Booster({
   cost = 4,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Prestige", G.pack_cards, nil, nil, true, true, nil, "zero_prestige")
     return n_card
@@ -84,7 +82,6 @@ SMODS.Booster({
   cost = 6,
   weight = 0.48,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Prestige", G.pack_cards, nil, nil, true, true, nil, "zero_prestige")
     return n_card
@@ -107,7 +104,6 @@ SMODS.Booster({
   cost = 8,
   weight = 0.24,
   unlocked = true,
-  discovered = true,
   create_card = function(self, card)
     local n_card = create_card("Prestige", G.pack_cards, nil, nil, true, true, nil, "zero_prestige")
     return n_card
@@ -165,7 +161,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -209,7 +204,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -267,7 +261,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -325,7 +318,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -383,7 +375,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -440,7 +431,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -498,7 +488,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -560,7 +549,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,
@@ -608,7 +596,6 @@ SMODS.Consumable({
   cost = 4,
   atlas = "zero_prestige",
   unlocked = true,
-  discovered = true,
   can_use = function(self, card)
     return true
   end,

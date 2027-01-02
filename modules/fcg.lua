@@ -11,7 +11,6 @@ local function zero_fcg_pack(key, pos, size, choose, cost)
 		cost = cost,
 		weight = 0,
 		unlocked = true,
-		discovered = true,
 		group_key = "k_zero_fcg_pack",
 		in_pool = function(self, args)
 			return false

@@ -5,6 +5,7 @@ SMODS.Back{
     atlas = 'zero_decks',
     config = { hands = -2 },
     unlocked = false,
+    discovered = false,
     check_for_unlock = function(self, args)
         return args.type == 'win' and zero_brights_in_deck()
     end,
@@ -38,6 +39,7 @@ SMODS.Back{
     pos = { x = 2, y = 1 },
     atlas = 'zero_decks',
     unlocked = false,
+    discovered = false,
     unlock_condition = { type = 'discover_amount', amount = 125 }
 }
 
@@ -47,6 +49,7 @@ SMODS.Back{
     pos = { x = 3, y = 1 },
     atlas = 'zero_decks',
 	unlocked = false,
+	discovered = false,
 	check_for_unlock = function(self, args)
 		return zero_patron_challenge_beaten(args)
 	end,
